@@ -37,7 +37,8 @@
   "name": "TabDigital",
   "url": "https://www.tabdigital.nl/",
   "email": "stijn@tabdigital.nl",
-  "taxID": "99445476",
+  "vatID": "NL005387983B78",
+  "identifier": {"@type": "PropertyValue", "propertyID": "KvK", "value": "99445476"},
   "description": "TabDigital automates business processes and turns data into dashboards within Google Sheets & Apps Script, for sole proprietors to larger organizations.",
   "areaServed": "NL",
   "priceRange": "€€",
@@ -461,6 +462,8 @@ section{padding:100px 0; position:relative;}
   background-size:16px;
   padding-right:36px;
 }
+.form-privacy{font-size:14px; color:var(--cream-dim); margin-top:14px;}
+.form-privacy a{color:var(--orange-lt); text-decoration:underline; text-underline-offset:3px;}
 .form-submit{width:100%; justify-content:center; border:none; cursor:pointer; margin-top:4px;}
 .cta-buttons{display:flex; gap:16px; flex-wrap:wrap;}
 footer{
@@ -474,7 +477,7 @@ footer{
 .footer-logo{display:flex; align-items:center; gap:12px;}
 .footer-logo img{height:28px;}
 .footer-tag{color:var(--gray); font-size:14px; max-width:34ch; margin-top:10px;}
-.footer-links{display:flex; gap:32px;}
+.footer-links{display:flex; flex-wrap:wrap; gap:10px 32px; max-width:640px;}
 .footer-links a{color:var(--cream-dim); font-size:14px; transition:color .2s ease;}
 .footer-links a:hover{color:var(--orange-lt);}
 .footer-bottom{
@@ -830,6 +833,7 @@ html{scroll-padding-top:84px;}
           <textarea id="cf-bericht" name="bericht" rows="4" placeholder="E.g. we currently retype data manually across multiple Sheets..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary form-submit">Send to Stijn</button>
+        <p class="form-privacy">We only use your details to reply to your message. Read our <a href="../privacy/">privacy statement (in Dutch)</a>.</p>
       </form>
     </div>
   </div>
@@ -848,10 +852,12 @@ html{scroll-padding-top:84px;}
         <a href="#diensten">Services</a>
         <a href="#projecten">Projects</a>
         <a href="mailto:stijn@tabdigital.nl">stijn@tabdigital.nl</a>
+        <a href="../voorwaarden/">Terms (Dutch)</a>
+        <a href="../privacy/">Privacy (Dutch)</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 TabDigital. All rights reserved. KvK 99445476.</span>
+      <span>© 2026 TabDigital. All rights reserved. KvK 99445476. VAT ID NL005387983B78.</span>
     </div>
   </div>
 </footer>

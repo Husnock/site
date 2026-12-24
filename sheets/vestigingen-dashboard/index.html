@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard voor meerdere vestigingen in Google Sheets | TabDigital</title>
-<meta name="description" content="Vergelijk winkels, restaurants of filialen op omzet, doelen, loonkosten en marge. Vanaf € 85 excl. btw.">
+<meta name="description" content="Vergelijk winkels, restaurants of filialen op omzet, doelen, loonkosten en marge. Vanaf € 102,85 incl. btw.">
 <link rel="canonical" href="https://www.tabdigital.nl/sheets/vestigingen-dashboard/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:site_name" content="TabDigital">
 <meta property="og:title" content="Dashboard voor meerdere vestigingen in Google Sheets | TabDigital">
-<meta property="og:description" content="Vergelijk winkels, restaurants of filialen op omzet, doelen, loonkosten en marge. Vanaf € 85 excl. btw.">
+<meta property="og:description" content="Vergelijk winkels, restaurants of filialen op omzet, doelen, loonkosten en marge. Vanaf € 102,85 incl. btw.">
 <meta property="og:url" content="https://www.tabdigital.nl/sheets/vestigingen-dashboard/">
 <meta property="og:image" content="https://www.tabdigital.nl/sheets/img/deel-vestigingen-dashboard.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=2">
+<link rel="stylesheet" href="../style.css?v=3">
 </head>
 <body>
 <header>
@@ -51,7 +51,7 @@
         <a href="#voorbeeld" class="btn btn-ghost">Bekijk het voorbeeld</a>
       </div>
       <dl class="facts">
-        <div><dt>excl. btw</dt><dd>vanaf € 85</dd></div>
+        <div><dt><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></dt><dd>vanaf <span data-in="€ 102,85" data-ex="€ 85">€ 102,85</span></dd></div>
         <div><dt>levertijd</dt><dd>2 tot 14 dagen</dd></div>
       </dl>
     </div>
@@ -84,35 +84,36 @@
 <section class="alt" id="pakketten">
   <div class="wrap">
     <div class="head"><h2>Kies je pakket</h2><p>Kies een pakket en bevestig je keuze. Daarna beantwoord je een paar korte vragen.</p></div>
+    <fieldset class="btw" data-btw hidden><legend>Prijzen</legend><label><input type="radio" name="btw" value="in" checked>Inclusief btw</label><label><input type="radio" name="btw" value="ex">Exclusief btw</label></fieldset>
     <fieldset class="tiers">
       <legend class="sr">Pakketten</legend>
       <label class="tier">
-        <input type="radio" name="pakket" value="0" data-name="Starter" data-price="€ 85">
+        <input type="radio" name="pakket" value="0" data-name="Starter" data-price="€ 102,85 incl. btw (€ 85 excl.)">
         <span class="tier-top">Starter<span class="dot" aria-hidden="true"></span></span>
         <span class="tier-title">Kant-en-klare sjabloon</span>
-        <span class="price">€ 85 <small>excl. btw</small></span>
+        <span class="price"><span data-in="€ 102,85" data-ex="€ 85">€ 102,85</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span>
         <span class="meta">Levertijd 2 dagen, 1 revisieronde</span>
         <span class="feat"><span>Jouw naam, regio’s, vestigingen en doelen</span><span>3 grafieken</span><span>Ruimte voor 20 vestigingen</span><span>Handleiding</span></span>
       </label>
       <label class="tier">
-        <input type="radio" name="pakket" value="1" data-name="Standaard" data-price="€ 225" checked>
+        <input type="radio" name="pakket" value="1" data-name="Standaard" data-price="€ 272,25 incl. btw (€ 225 excl.)" checked>
         <span class="tier-top">Standaard<span class="dot" aria-hidden="true"></span></span>
         <span class="tier-title">Aangepast aan je bedrijf</span>
-        <span class="price">€ 225 <small>excl. btw</small></span>
+        <span class="price"><span data-in="€ 272,25" data-ex="€ 225">€ 272,25</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span>
         <span class="meta">Levertijd 7 dagen, 2 revisierondes</span>
         <span class="feat"><span>Alles uit Starter</span><span>Jouw huisstijl en KPI’s</span><span>Bestaande data van maximaal 20 vestigingen geïmporteerd</span><span>4 grafieken</span></span>
       </label>
       <label class="tier">
-        <input type="radio" name="pakket" value="2" data-name="Geavanceerd" data-price="€ 550">
+        <input type="radio" name="pakket" value="2" data-name="Geavanceerd" data-price="€ 665,50 incl. btw (€ 550 excl.)">
         <span class="tier-top">Geavanceerd<span class="dot" aria-hidden="true"></span></span>
         <span class="tier-title">Maatwerk met gekoppelde sheets</span>
-        <span class="price">€ 550 <small>excl. btw</small></span>
+        <span class="price"><span data-in="€ 665,50" data-ex="€ 550">€ 665,50</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span>
         <span class="meta">Levertijd 14 dagen, 3 revisierondes</span>
         <span class="feat"><span>Alles uit Standaard</span><span>Tot 50 vestigingen</span><span>Een eigen invulsheet per vestiging</span><span>Rapportpagina’s op maat, 6 grafieken</span></span>
       </label>
     </fieldset>
     <div class="confirm">
-      <p>De levertijd gaat in na akkoord en zodra je gegevens binnen zijn. Je aanvraag is vrijblijvend.</p>
+      <p>Je aanvraag is vrijblijvend. Je betaalt pas na akkoord op de offerte: 50% vooraf en 50% bij oplevering. De levertijd gaat in als je akkoord, de eerste betaling en je gegevens binnen zijn.</p>
       <button type="button" class="btn btn-primary" data-confirm><span>Bevestig Standaard</span></button>
     </div>
     <noscript><p>Het formulier heeft JavaScript nodig. Mail je aanvraag gerust naar &#115;tijn&#64;tabdigital.nl.</p></noscript>
@@ -124,7 +125,7 @@
     <div class="request-intro">
       <h2 tabindex="-1">Vertel kort wat je nodig hebt</h2>
       <p>Stijn neemt binnen 1 werkdag contact met je op.</p>
-      <div class="picked"><span>Jouw keuze</span><strong>Multi-Location Dashboard, <span data-chosen-name style="all:unset"></span></strong><span><span data-chosen-price></span> excl. btw</span><button type="button" class="link" data-change>Ander pakket kiezen</button></div>
+      <div class="picked"><span>Jouw keuze</span><strong>Multi-Location Dashboard, <span data-chosen-name style="all:unset"></span></strong><span><span data-chosen-price></span></span><button type="button" class="link" data-change>Ander pakket kiezen</button></div>
     </div>
     <div class="card">
       <form novalidate>
@@ -143,6 +144,11 @@
           <input type="text" id="v-aanlevering" name="aanlevering" aria-describedby="v-aanlevering-fout" aria-required="true" placeholder="Bijvoorbeeld per mail in Excel, of uit het kassasysteem" maxlength="300">
           <p class="err" id="v-aanlevering-fout" data-field-error aria-live="polite"></p>
         </div>
+        <fieldset class="field" data-id="klanttype" data-label="Vraag je dit aan als bedrijf of als particulier?" data-required="1" data-missing="Kies een van de opties." aria-describedby="v-klanttype-fout">
+          <legend>Vraag je dit aan als bedrijf of als particulier?</legend>
+          <div class="chips"><label><input type="radio" name="klanttype" value="Bedrijf">Bedrijf</label><label><input type="radio" name="klanttype" value="Particulier">Particulier</label></div>
+          <p class="err" id="v-klanttype-fout" data-field-error aria-live="polite"></p>
+        </fieldset>
         <fieldset class="field" data-id="taal" data-label="In welke taal wil je de sheet?" data-required="1" data-missing="Kies een van de opties." aria-describedby="v-taal-fout">
           <legend>In welke taal wil je de sheet?</legend>
           <div class="chips"><label><input type="radio" name="taal" value="Nederlands">Nederlands</label><label><input type="radio" name="taal" value="Engels">Engels</label><label><input type="radio" name="taal" value="Anders">Anders</label></div>
@@ -178,7 +184,7 @@
         <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="alert" data-error role="alert" tabindex="-1" hidden>Versturen lukte niet. Je antwoorden staan er nog. Probeer het opnieuw of <a class="link" href="mailto:&#115;tijn&#64;tabdigital.nl">verstuur ze via je eigen mail</a>.</div>
         <button type="submit" class="btn btn-primary"><span>Verstuur aanvraag</span></button>
-        <p class="privacy">We gebruiken je gegevens alleen om op je aanvraag te reageren.</p>
+        <p class="privacy">Je aanvraag is vrijblijvend. Je betaalt pas na akkoord op de offerte. We gebruiken je gegevens alleen om op je aanvraag te reageren. Lees de <a class="link" href="../../privacy/" target="_blank">privacyverklaring</a> en de <a class="link" href="../../voorwaarden/" target="_blank">algemene voorwaarden</a>.</p>
       </form>
       <div class="done" data-done hidden>
         <div data-sent><h3 tabindex="-1">Je aanvraag is verstuurd</h3><p>Bedankt. Stijn neemt binnen 1 werkdag contact met je op.</p></div>
@@ -193,8 +199,8 @@
     <div class="head"><h2>Zo werkt het</h2></div>
     <ol class="steps">
       <li><h3>Kies je pakket</h3><p>Je vult een kort formulier in. Dat is een vrijblijvende aanvraag, nog geen bestelling.</p></li>
-      <li><h3>We bespreken je aanvraag</h3><p>Stijn neemt binnen 1 werkdag contact met je op om je wensen en de levertijd af te stemmen.</p></li>
-      <li><h3>Wij bouwen, jij test</h3><p>Je bekijkt de sheet en we verwerken je feedback binnen de inbegrepen revisierondes.</p></li>
+      <li><h3>We bespreken je aanvraag</h3><p>Stijn neemt binnen 1 werkdag contact met je op om je wensen en de levertijd af te stemmen. Daarna krijg je een offerte.</p></li>
+      <li><h3>Wij bouwen, jij test</h3><p>Na je akkoord betaal je de eerste 50%. Je bekijkt de sheet en we verwerken je feedback binnen de inbegrepen revisierondes.</p></li>
       <li><h3>Je krijgt je eigen exemplaar</h3><p>De sheet staat in jouw Google-account, met een handleiding. Een maandelijks softwareabonnement is niet nodig.</p></li>
     </ol>
   </div>
@@ -238,12 +244,15 @@
         <a href="../">Google Sheets</a>
         <a href="mailto:&#115;tijn&#64;tabdigital.nl">&#115;tijn&#64;tabdigital.nl</a>
         <a href="https://www.linkedin.com/company/tabdigital-nl" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../../voorwaarden/">Algemene voorwaarden</a>
+        <a href="../../privacy/">Privacyverklaring</a>
       </nav>
     </div>
-    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476.</p>
+    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476. Btw-id NL005387983B78.</p>
   </div>
 </footer>
-<script src="../menu.js?v=2" defer></script>
-<script src="../sheets.js?v=2" defer></script>
+<script src="../menu.js?v=3" defer></script>
+<script src="../btw.js?v=3" defer></script>
+<script src="../sheets.js?v=3" defer></script>
 </body>
 </html>

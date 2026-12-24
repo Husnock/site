@@ -43,7 +43,8 @@
   "name": "TabDigital",
   "url": "https://www.tabdigital.nl/",
   "email": "stijn@tabdigital.nl",
-  "taxID": "99445476",
+  "vatID": "NL005387983B78",
+  "identifier": {"@type": "PropertyValue", "propertyID": "KvK", "value": "99445476"},
   "description": "TabDigital automatiseert bedrijfsprocessen en vertaalt data naar dashboards in Excel, Power BI, Supabase en Google Sheets & Apps Script — voor eenmanszaken tot grotere organisaties.",
   "areaServed": "NL",
   "priceRange": "€€",
@@ -562,6 +563,8 @@ section{padding:100px 0; position:relative;}
   background-size:16px;
   padding-right:36px;
 }
+.form-privacy{font-size:14px; color:var(--cream-dim); margin-top:14px;}
+.form-privacy a{color:var(--orange-lt); text-decoration:underline; text-underline-offset:3px;}
 .form-submit{width:100%; justify-content:center; border:none; cursor:pointer; margin-top:4px;}
 
 .cta-buttons{display:flex; gap:16px; flex-wrap:wrap;}
@@ -577,7 +580,7 @@ footer{
 .footer-logo{display:flex; align-items:center; gap:12px;}
 .footer-logo img{height:28px;}
 .footer-tag{color:var(--gray); font-size:14px; max-width:34ch; margin-top:10px;}
-.footer-links{display:flex; gap:32px;}
+.footer-links{display:flex; flex-wrap:wrap; gap:10px 32px; max-width:640px;}
 .footer-links a{color:var(--cream-dim); font-size:14px; transition:color .2s ease;}
 .footer-links a:hover{color:var(--orange-lt);}
 .footer-linkedin{display:inline-flex; align-items:center; gap:6px;}
@@ -963,6 +966,7 @@ html{scroll-padding-top:84px;}
           <textarea id="cf-bericht" name="bericht" rows="4" placeholder="Bijv. we typen nu nog handmatig data over uit meerdere Sheets..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary form-submit">Verstuur naar Stijn</button>
+        <p class="form-privacy">We gebruiken je gegevens alleen om op je bericht te reageren. Lees de <a href="privacy/">privacyverklaring</a>.</p>
       </form>
     </div>
   </div>
@@ -987,10 +991,12 @@ html{scroll-padding-top:84px;}
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
           LinkedIn
         </a>
+        <a href="voorwaarden/">Algemene voorwaarden</a>
+        <a href="privacy/">Privacyverklaring</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476.</span>
+      <span>© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476. Btw-id NL005387983B78.</span>
       <span>Data-analyse & automatisering, met de tools die bij je passen.</span>
     </div>
   </div>

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
@@ -45,13 +45,14 @@
     <h1>Slimme sheets, <em>aangepast aan je bedrijf</em></h1>
     <p class="lead">Kies de sheet die bij je past, bekijk het voorbeeld en vraag een pakket aan. Je krijgt een eigen exemplaar in je Google-account.</p>
   </div>
+  <fieldset class="btw" data-btw hidden><legend>Prijzen</legend><label><input type="radio" name="btw" value="in" checked>Inclusief btw</label><label><input type="radio" name="btw" value="ex">Exclusief btw</label></fieldset>
   <div class="catalog">
-    <a href="marketing-dashboard/"><div class="crop"><img src="img/marketing-dashboard.webp" srcset="img/marketing-dashboard-klein.webp 860w, img/marketing-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1827" alt="" loading="lazy"></div><div class="body"><h2>Dashboard voor marketingbureaus</h2><p>Omzet, advertentiekosten, ROAS en deadlines van al je klanten in één overzicht.</p><span class="from">vanaf € 75</span></div></a>
-    <a href="automatische-rapportage/"><div class="crop"><img src="img/rapportage-dashboard.webp" srcset="img/rapportage-dashboard-klein.webp 860w, img/rapportage-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1575" alt="" loading="lazy"></div><div class="body"><h2>Automatische rapportage</h2><p>Verzamelt je verkoop- en advertentiecijfers en mailt elke dag of week een rapport.</p><span class="from">vanaf € 95</span></div></a>
-    <a href="facturen-verwerken/"><div class="crop"><img src="img/facturen-dashboard.webp" srcset="img/facturen-dashboard-klein.webp 860w, img/facturen-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1601" alt="" loading="lazy"></div><div class="body"><h2>Facturen en bonnetjes met AI</h2><p>AI leest je pdf’s en foto’s van bonnetjes en zet de gegevens in een tabel.</p><span class="from">vanaf € 120</span></div></a>
-    <a href="vestigingen-dashboard/"><div class="crop"><img src="img/vestigingen-overzicht.webp" srcset="img/vestigingen-overzicht-klein.webp 860w, img/vestigingen-overzicht.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1843" alt="" loading="lazy"></div><div class="body"><h2>Dashboard voor meerdere vestigingen</h2><p>Vergelijk winkels, restaurants of filialen op omzet, doelen, loonkosten en marge.</p><span class="from">vanaf € 85</span></div></a>
-    <a href="leadopvolging/"><div class="crop"><img src="img/leads-dashboard.webp" srcset="img/leads-dashboard-klein.webp 860w, img/leads-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1443" alt="" loading="lazy"></div><div class="body"><h2>Leadtracker met opvolging</h2><p>Eén schone leadlijst, met opvolgmails die stoppen zodra iemand antwoordt.</p><span class="from">vanaf € 95</span></div></a>
-    <a href="offertetool/"><div class="crop"><img src="img/offerte-dashboard.webp" srcset="img/offerte-dashboard-klein.webp 860w, img/offerte-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1673" alt="" loading="lazy"></div><div class="body"><h2>Offerte- en calculatietool voor de bouw</h2><p>Reken materiaal, arbeid en marge uit en stuur je klant een pdf-offerte.</p><span class="from">vanaf € 120</span></div></a>
+    <a href="marketing-dashboard/"><div class="crop"><img src="img/marketing-dashboard.webp" srcset="img/marketing-dashboard-klein.webp 860w, img/marketing-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1827" alt="" loading="lazy"></div><div class="body"><h2>Dashboard voor marketingbureaus</h2><p>Omzet, advertentiekosten, ROAS en deadlines van al je klanten in één overzicht.</p><span class="from">vanaf <span data-in="€ 90,75" data-ex="€ 75">€ 90,75</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span></div></a>
+    <a href="automatische-rapportage/"><div class="crop"><img src="img/rapportage-dashboard.webp" srcset="img/rapportage-dashboard-klein.webp 860w, img/rapportage-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1575" alt="" loading="lazy"></div><div class="body"><h2>Automatische rapportage</h2><p>Verzamelt je verkoop- en advertentiecijfers en mailt elke dag of week een rapport.</p><span class="from">vanaf <span data-in="€ 114,95" data-ex="€ 95">€ 114,95</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span></div></a>
+    <a href="facturen-verwerken/"><div class="crop"><img src="img/facturen-dashboard.webp" srcset="img/facturen-dashboard-klein.webp 860w, img/facturen-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1601" alt="" loading="lazy"></div><div class="body"><h2>Facturen en bonnetjes met AI</h2><p>AI leest je pdf’s en foto’s van bonnetjes en zet de gegevens in een tabel.</p><span class="from">vanaf <span data-in="€ 145,20" data-ex="€ 120">€ 145,20</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span></div></a>
+    <a href="vestigingen-dashboard/"><div class="crop"><img src="img/vestigingen-overzicht.webp" srcset="img/vestigingen-overzicht-klein.webp 860w, img/vestigingen-overzicht.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1843" alt="" loading="lazy"></div><div class="body"><h2>Dashboard voor meerdere vestigingen</h2><p>Vergelijk winkels, restaurants of filialen op omzet, doelen, loonkosten en marge.</p><span class="from">vanaf <span data-in="€ 102,85" data-ex="€ 85">€ 102,85</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span></div></a>
+    <a href="leadopvolging/"><div class="crop"><img src="img/leads-dashboard.webp" srcset="img/leads-dashboard-klein.webp 860w, img/leads-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1443" alt="" loading="lazy"></div><div class="body"><h2>Leadtracker met opvolging</h2><p>Eén schone leadlijst, met opvolgmails die stoppen zodra iemand antwoordt.</p><span class="from">vanaf <span data-in="€ 114,95" data-ex="€ 95">€ 114,95</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span></div></a>
+    <a href="offertetool/"><div class="crop"><img src="img/offerte-dashboard.webp" srcset="img/offerte-dashboard-klein.webp 860w, img/offerte-dashboard.webp 1700w" sizes="(max-width:600px) 100vw, 380px" width="1700" height="1673" alt="" loading="lazy"></div><div class="body"><h2>Offerte- en calculatietool voor de bouw</h2><p>Reken materiaal, arbeid en marge uit en stuur je klant een pdf-offerte.</p><span class="from">vanaf <span data-in="€ 145,20" data-ex="€ 120">€ 145,20</span> <small><span data-in="incl. btw" data-ex="excl. btw">incl. btw</span></small></span></div></a>
   </div>
 </div>
 </main>
@@ -67,12 +68,15 @@
         <a href="./">Google Sheets</a>
         <a href="mailto:&#115;tijn&#64;tabdigital.nl">&#115;tijn&#64;tabdigital.nl</a>
         <a href="https://www.linkedin.com/company/tabdigital-nl" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../voorwaarden/">Algemene voorwaarden</a>
+        <a href="../privacy/">Privacyverklaring</a>
       </nav>
     </div>
-    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476.</p>
+    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476. Btw-id NL005387983B78.</p>
   </div>
 </footer>
-<script src="menu.js?v=2" defer></script>
+<script src="menu.js?v=3" defer></script>
+<script src="btw.js?v=3" defer></script>
 
 </body>
 </html>
