@@ -20,19 +20,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <header>
   <nav class="nav" aria-label="Hoofdmenu">
     <a class="nav-logo" href="../../"><img src="../img/logo.png" alt="TabDigital, naar de homepage" width="160" height="140"></a>
-    <div class="nav-links">
+    <div class="nav-links" id="hoofdmenu">
       <a href="../../#over-ons">Over ons</a>
       <a href="../../#diensten">Diensten</a>
       <a href="../../#projecten">Projecten</a>
       <a href="../" aria-current="true">Google Sheets</a>
+      <a class="menu-only" href="../../#contact">Contact</a>
     </div>
     <a href="#pakketten" class="btn btn-primary">Kies je pakket</a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="hoofdmenu" data-open="Menu openen" data-sluit="Menu sluiten" aria-label="Menu openen"><span></span><span></span><span></span></button>
   </nav>
 </header>
 <main data-sheet="Lead Autopilot">
@@ -252,6 +254,7 @@
     <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476.</p>
   </div>
 </footer>
-<script src="../sheets.js" defer></script>
+<script src="../menu.js?v=2" defer></script>
+<script src="../sheets.js?v=2" defer></script>
 </body>
 </html>
