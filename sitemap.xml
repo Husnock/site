@@ -1,47 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://tabdigital.nl/</loc>
-    <lastmod>2026-09-21</lastmod>
-    <priority>1.0</priority>
+    <loc>https://www.tabdigital.nl/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
-    <loc>https://tabdigital.nl/tabcalculator</loc>
-    <lastmod>2026-09-21</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://tabdigital.nl/zorgmarge</loc>
-    <lastmod>2026-09-21</lastmod>
-    <priority>0.8</priority>
+    <loc>https://www.tabdigital.nl/en/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/marketing-dashboard/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/automatische-rapportage/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/facturen-verwerken/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/vestigingen-dashboard/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/leadopvolging/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/sheets/offertetool/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.tabdigital.nl/sheets/maatwerk/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.tabdigital.nl/kennis/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.tabdigital.nl/kennis/rapport-mailen-vanuit-google-sheets/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.tabdigital.nl/kennis/marge-berekenen-offerte/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.tabdigital.nl/kennis/dashboard-laten-maken-kosten/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.tabdigital.nl/kennis/excel-of-google-sheets/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.tabdigital.nl/voorwaarden/</loc>
@@ -50,9 +67,5 @@
   <url>
     <loc>https://www.tabdigital.nl/privacy/</loc>
     <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://www.tabdigital.nl/sheets/maatwerk/</loc>
-    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>
