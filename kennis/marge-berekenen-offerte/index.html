@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marge berekenen voor een offerte in de bouw | TabDigital</title>
+<meta name="description" content="Bereken je offerteprijs met materiaal, uren, algemene kosten en winstmarge. Met gratis rekenhulp en formules voor Google Sheets of Excel.">
+<link rel="canonical" href="https://www.tabdigital.nl/kennis/marge-berekenen-offerte/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="TabDigital">
+<meta property="og:title" content="Marge berekenen voor een offerte in de bouw | TabDigital">
+<meta property="og:description" content="Bereken je offerteprijs met materiaal, uren, algemene kosten en winstmarge. Met gratis rekenhulp en formules voor Google Sheets of Excel.">
+<meta property="og:url" content="https://www.tabdigital.nl/kennis/marge-berekenen-offerte/">
+<meta property="og:image" content="https://www.tabdigital.nl/sheets/img/deel-offertetool.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/LOGO.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../sheets/style.css?v=5">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Marge berekenen voor een offerte in de bouw","description":"Bereken je offerteprijs met materiaal, uren, algemene kosten en winstmarge. Met gratis rekenhulp en formules voor Google Sheets of Excel.","datePublished":"2026-12-25","dateModified":"2026-12-25","inLanguage":"nl","image":"https://www.tabdigital.nl/sheets/img/deel-offertetool.jpg","mainEntityOfPage":"https://www.tabdigital.nl/kennis/marge-berekenen-offerte/","author":{"@type":"Organization","name":"TabDigital","url":"https://www.tabdigital.nl/","logo":"https://www.tabdigital.nl/assets/LOGO.png","sameAs":["https://www.linkedin.com/company/tabdigital-nl"]},"publisher":{"@type":"Organization","name":"TabDigital","url":"https://www.tabdigital.nl/","logo":"https://www.tabdigital.nl/assets/LOGO.png","sameAs":["https://www.linkedin.com/company/tabdigital-nl"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.tabdigital.nl/"},{"@type":"ListItem","position":2,"name":"Kennis","item":"https://www.tabdigital.nl/kennis/"},{"@type":"ListItem","position":3,"name":"Marge berekenen voor een offerte in de bouw","item":"https://www.tabdigital.nl/kennis/marge-berekenen-offerte/"}]}]}</script>
+</head>
+<body>
+<header>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a class="nav-logo" href="../../"><img src="../../sheets/img/logo.png" alt="TabDigital, naar de homepage" width="160" height="140"></a>
+    <div class="nav-links" id="hoofdmenu">
+      <a href="../../#over-ons">Over ons</a>
+      <a href="../../#diensten">Diensten</a>
+      <a href="../../#projecten">Projecten</a>
+      <a href="../../sheets/" >Google Sheets</a>
+      <a href="../../kennis/" aria-current="true">Kennis</a>
+      <a class="menu-only" href="../../#contact">Contact</a>
+    </div>
+    <a href="../../#contact" class="btn btn-primary">Plan een gesprek</a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="hoofdmenu" data-open="Menu openen" data-sluit="Menu sluiten" aria-label="Menu openen"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+<main>
+
+<article class="wrap legal artikel">
+  <div class="page-head"><p class="eyebrow">Kennis</p><h1>Marge berekenen voor een offerte in de bouw</h1><p class="lead">Reken je 20% opslag, dan houd je geen 20% marge over. Met deze rekenhulp zie je welke prijs op je offerte moet staan.</p><p class="datum">Bijgewerkt op <time datetime="2026-12-25">25 december 2026</time></p></div>
+  <section><h2>Bereken je prijs</h2><p>Vul alle bedragen exclusief btw in. De ingevulde getallen zijn een voorbeeld.</p><form class="reken" data-reken novalidate>
+      <div class="reken-in">
+        <div class="field"><label for="r-materiaal">Materiaal (€)</label><input id="r-materiaal" name="materiaal" type="text" inputmode="decimal" value="800" autocomplete="off"></div>
+        <div class="field"><label for="r-uren">Aantal uren</label><input id="r-uren" name="uren" type="text" inputmode="decimal" value="24" autocomplete="off"></div>
+        <div class="field"><label for="r-tarief">Kosten per uur (€)</label><input id="r-tarief" name="tarief" type="text" inputmode="decimal" value="45" autocomplete="off"></div>
+        <div class="field"><label for="r-onderaannemer">Onderaannemers (€)</label><input id="r-onderaannemer" name="onderaannemer" type="text" inputmode="decimal" value="400" autocomplete="off"></div>
+        <div class="field"><label for="r-algemeen">Algemene kosten (%)</label><input id="r-algemeen" name="algemeen" type="text" inputmode="decimal" value="10" autocomplete="off"></div>
+        <div class="field"><label for="r-onvoorzien">Onvoorzien (%)</label><input id="r-onvoorzien" name="onvoorzien" type="text" inputmode="decimal" value="5" autocomplete="off"></div>
+        <div class="field"><label for="r-marge">Winstmarge (%)</label><input id="r-marge" name="marge" type="text" inputmode="decimal" value="10" autocomplete="off"></div>
+        <div class="field"><label for="r-btw">Btw</label><select id="r-btw" name="btw"><option value="21">21%</option><option value="9">9%</option><option value="0">Geen btw</option></select></div>
+      </div>
+      <dl class="reken-uit" aria-live="polite">
+        <div><dt>Kostprijs</dt><dd data-uit="kostprijs">€ 2.633,40</dd></div>
+        <div><dt>Winst</dt><dd data-uit="winst">€ 292,60</dd></div>
+        <div><dt>Prijs exclusief btw</dt><dd data-uit="excl">€ 2.926,00</dd></div>
+        <div><dt>Prijs inclusief btw</dt><dd data-uit="incl">€ 3.540,46</dd></div>
+      </dl>
+      <p class="err" data-reken-fout role="alert"></p>
+      <noscript><p>De rekenhulp heeft JavaScript nodig. Hieronder staat hoe je het zelf uitrekent.</p></noscript>
+    </form><p>Voor sommige werkzaamheden aan woningen geldt 9% btw. Bekijk de voorwaarden bij de <a class="link" href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/diensten_9_btw" target="_blank" rel="noopener">Belastingdienst</a>.</p></section>
+  <section><h2>Het verschil tussen marge en opslag</h2><p>Een opslag bereken je over je kosten. Een marge is het deel van je verkoopprijs dat overblijft. Bij € 1.000 kosten ziet dat er zo uit:</p><div class="tabel" tabindex="0" role="region" aria-label="Berekening, Verkoopprijs, Winst, Marge"><table><thead><tr><th scope="col">Berekening</th><th scope="col">Verkoopprijs</th><th scope="col">Winst</th><th scope="col">Marge</th></tr></thead><tbody><tr><th scope="row">20% opslag</th><td>€ 1.200</td><td>€ 200</td><td>16,7%</td></tr><tr><th scope="row">20% marge</th><td>€ 1.250</td><td>€ 250</td><td>20%</td></tr></tbody></table></div><p>Voor een marge van 20% deel je je kosten door 0,8. Dat is 1 min 20%.</p></section>
+  <section><h2>Zo is het voorbeeld opgebouwd</h2><div class="tabel" tabindex="0" role="region" aria-label="Onderdeel, Berekening, Bedrag"><table><thead><tr><th scope="col">Onderdeel</th><th scope="col">Berekening</th><th scope="col">Bedrag</th></tr></thead><tbody><tr><th scope="row">Directe kosten</th><td>€ 800 + 24 × € 45 + € 400</td><td>€ 2.280,00</td></tr><tr><th scope="row">Algemene kosten</th><td>10% van € 2.280</td><td>€ 228,00</td></tr><tr><th scope="row">Onvoorzien</th><td>5% van € 2.508</td><td>€ 125,40</td></tr><tr><th scope="row">Kostprijs</th><td></td><td>€ 2.633,40</td></tr><tr><th scope="row">Prijs exclusief btw</th><td>€ 2.633,40 ÷ 0,9</td><td>€ 2.926,00</td></tr><tr><th scope="row">Prijs inclusief btw</th><td>€ 2.926 × 1,21</td><td>€ 3.540,46</td></tr></tbody></table></div><p>Algemene kosten zijn kosten die je niet aan één klus kunt toewijzen, zoals je bus, verzekeringen en administratie. Deel ze over een jaar door je directe kosten in dat jaar en je hebt je eigen percentage.</p></section>
+  <section><h2>Formules voor je eigen sheet</h2><p>Zet je directe kosten in B1, algemene kosten in B2, onvoorzien in B3, de marge in B4 en het btw-tarief in B5. Vul de laatste vier als percentage in. Deze formules werken in Google Sheets en Excel:</p><div class="tabel" tabindex="0" role="region" aria-label="Cel, Wat, Formule"><table><thead><tr><th scope="col">Cel</th><th scope="col">Wat</th><th scope="col">Formule</th></tr></thead><tbody><tr><th scope="row">B6</th><td>Kostprijs</td><td><code>=B1*(1+B2)*(1+B3)</code></td></tr><tr><th scope="row">B7</th><td>Prijs exclusief btw</td><td><code>=B6/(1-B4)</code></td></tr><tr><th scope="row">B8</th><td>Prijs inclusief btw</td><td><code>=B7*(1+B5)</code></td></tr></tbody></table></div></section>
+  <section><h2>Fouten die je marge kosten</h2><ul><li>Alleen de uren op de klus rekenen en reistijd, inkoop en opruimen vergeten.</li><li>Met je gewenste uurloon rekenen, zonder verzekeringen, pensioen en uren die je niet kunt factureren.</li><li>Korting geven over de prijs. Bij een marge van 10% kost 5% korting je de helft van je winst.</li><li>Een oude offerte kopiëren met inkoopprijzen die niet meer kloppen.</li></ul></section>
+  <a class="eigen" href="../../sheets/offertetool/"><span><strong>Wil je dit bij elke offerte automatisch laten uitrekenen, met je eigen prijslijst?</strong><span>Reken materiaal, arbeid en marge uit en stuur je klant een pdf-offerte. Vanaf € 145,20 incl. btw.</span></span><span class="btn btn-primary">Bekijk de sheet</span></a>
+  <section><h2>Lees ook</h2><div class="others">
+    <a href="../rapport-mailen-vanuit-google-sheets/"><strong>Automatisch een rapport mailen vanuit Google Sheets</strong><span>Een gratis script dat je sheet elke week als pdf mailt, met uitleg per stap.</span></a>
+    <a href="../dashboard-laten-maken-kosten/"><strong>Wat kost een dashboard laten maken?</strong><span>Prijzen per soort dashboard en wat de prijs hoger of lager maakt.</span></a>
+    <a href="../excel-of-google-sheets/"><strong>Excel of Google Sheets voor je bedrijf?</strong><span>De verschillen in samenwerken, automatiseren en grote bestanden.</span></a>
+  </div></section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img src="../../sheets/img/logo.png" alt="TabDigital" width="160" height="140" loading="lazy">
+        <p>Data-analyse en automatisering, met de tools die bij je passen.</p>
+      </div>
+      <nav aria-label="Voettekst">
+        <a href="../../">Home</a>
+        <a href="../../sheets/">Google Sheets</a>
+        <a href="../../kennis/">Kennis</a>
+        <a href="mailto:&#115;tijn&#64;tabdigital.nl">&#115;tijn&#64;tabdigital.nl</a>
+        <a href="https://www.linkedin.com/company/tabdigital-nl" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../../voorwaarden/">Algemene voorwaarden</a>
+        <a href="../../privacy/">Privacyverklaring</a>
+      </nav>
+    </div>
+    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476. Btw-id NL005387983B78.</p>
+  </div>
+</footer>
+<script src="../../sheets/menu.js?v=4" defer></script>
+<script src="../../sheets/btw.js?v=4" defer></script>
+<script src="../../sheets/reken.js?v=5" defer></script>
+<script src="/meting.js?v=1" defer></script>
+</body>
+</html>

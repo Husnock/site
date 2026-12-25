@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automatisch een rapport mailen vanuit Google Sheets | TabDigital</title>
+<meta name="description" content="Mail je Google Sheet elke week automatisch als pdf. Met een gratis script om te kopiëren en uitleg per stap, zonder add-on.">
+<link rel="canonical" href="https://www.tabdigital.nl/kennis/rapport-mailen-vanuit-google-sheets/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="TabDigital">
+<meta property="og:title" content="Automatisch een rapport mailen vanuit Google Sheets | TabDigital">
+<meta property="og:description" content="Mail je Google Sheet elke week automatisch als pdf. Met een gratis script om te kopiëren en uitleg per stap, zonder add-on.">
+<meta property="og:url" content="https://www.tabdigital.nl/kennis/rapport-mailen-vanuit-google-sheets/">
+<meta property="og:image" content="https://www.tabdigital.nl/sheets/img/deel-automatische-rapportage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/LOGO.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../sheets/style.css?v=5">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Automatisch een rapport mailen vanuit Google Sheets","description":"Mail je Google Sheet elke week automatisch als pdf. Met een gratis script om te kopiëren en uitleg per stap, zonder add-on.","datePublished":"2026-12-25","dateModified":"2026-12-25","inLanguage":"nl","image":"https://www.tabdigital.nl/sheets/img/deel-automatische-rapportage.jpg","mainEntityOfPage":"https://www.tabdigital.nl/kennis/rapport-mailen-vanuit-google-sheets/","author":{"@type":"Organization","name":"TabDigital","url":"https://www.tabdigital.nl/","logo":"https://www.tabdigital.nl/assets/LOGO.png","sameAs":["https://www.linkedin.com/company/tabdigital-nl"]},"publisher":{"@type":"Organization","name":"TabDigital","url":"https://www.tabdigital.nl/","logo":"https://www.tabdigital.nl/assets/LOGO.png","sameAs":["https://www.linkedin.com/company/tabdigital-nl"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.tabdigital.nl/"},{"@type":"ListItem","position":2,"name":"Kennis","item":"https://www.tabdigital.nl/kennis/"},{"@type":"ListItem","position":3,"name":"Automatisch een rapport mailen vanuit Google Sheets","item":"https://www.tabdigital.nl/kennis/rapport-mailen-vanuit-google-sheets/"}]}]}</script>
+</head>
+<body>
+<header>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a class="nav-logo" href="../../"><img src="../../sheets/img/logo.png" alt="TabDigital, naar de homepage" width="160" height="140"></a>
+    <div class="nav-links" id="hoofdmenu">
+      <a href="../../#over-ons">Over ons</a>
+      <a href="../../#diensten">Diensten</a>
+      <a href="../../#projecten">Projecten</a>
+      <a href="../../sheets/" >Google Sheets</a>
+      <a href="../../kennis/" aria-current="true">Kennis</a>
+      <a class="menu-only" href="../../#contact">Contact</a>
+    </div>
+    <a href="../../#contact" class="btn btn-primary">Plan een gesprek</a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="hoofdmenu" data-open="Menu openen" data-sluit="Menu sluiten" aria-label="Menu openen"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+<main>
+
+<article class="wrap legal artikel">
+  <div class="page-head"><p class="eyebrow">Kennis</p><h1>Automatisch een rapport mailen vanuit Google Sheets</h1><p class="lead">Met een kort script mailt Google Sheets je rapport elke week als pdf. Je hebt geen add-on of betaald account nodig.</p><p class="datum">Bijgewerkt op <time datetime="2026-12-25">25 december 2026</time></p></div>
+  <section><h2>Zet het script in je sheet</h2><ol><li>Open je Google Sheet en kies <strong>Extensies</strong> en daarna <strong>Apps Script</strong>.</li><li>Verwijder de code die er al staat en plak het script hieronder.</li><li>Vul bij <code>ONTVANGERS</code> je eigen e-mailadres in en sla het op.</li></ol><pre tabindex="0"><code>// Vul hier je eigen gegevens in. Meer ontvangers? Zet er een komma tussen.
+const ONTVANGERS = 'jij@voorbeeld.nl';
+const ONDERWERP = 'Weekrapport';
+
+function verstuurRapport() {
+  const bestand = SpreadsheetApp.getActive();
+  SpreadsheetApp.flush();
+  const datum = Utilities.formatDate(new Date(), bestand.getSpreadsheetTimeZone(), 'dd-MM-yyyy');
+  const pdf = bestand.getAs('application/pdf').setName(ONDERWERP + ' ' + datum + '.pdf');
+  MailApp.sendEmail({
+    to: ONTVANGERS,
+    subject: ONDERWERP + ' ' + datum,
+    body: 'In de bijlage staat het rapport van ' + datum + '.\n\nOpen de sheet: ' + bestand.getUrl(),
+    attachments: [pdf],
+  });
+}
+
+// Voer deze functie één keer uit om het rapport elke maandagochtend te versturen.
+function planRapport() {
+  ScriptApp.getProjectTriggers()
+    .filter(t =&gt; t.getHandlerFunction() === 'verstuurRapport')
+    .forEach(t =&gt; ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('verstuurRapport')
+    .timeBased()
+    .onWeekDay(ScriptApp.WeekDay.MONDAY)
+    .atHour(8)
+    .create();
+}</code></pre></section>
+  <section><h2>Verstuur een test</h2><p>Kies bovenin de functie <code>verstuurRapport</code> en voer die uit. Google vraagt de eerste keer om toestemming, omdat het script je sheet leest en namens jou mailt. Je kunt daarbij de melding krijgen dat Google de app niet heeft geverifieerd. Dat is normaal voor een script dat je zelf in je sheet zet. Geef alleen toestemming aan scripts waarvan je weet wat ze doen.</p><p>Controleer daarna je mail. De pdf bevat alle zichtbare tabbladen. Verberg tabbladen die niet in het rapport horen door er met rechts op te klikken.</p></section>
+  <section><h2>Plan het rapport elke week</h2><p>Voer nu één keer de functie <code>planRapport</code> uit. Daarna gaat het rapport elke maandag tussen 8 en 9 uur de deur uit, ook als je computer uit staat. Wil je een andere dag of tijd? Pas <code>MONDAY</code> en <code>atHour(8)</code> aan en voer <code>planRapport</code> opnieuw uit. Klopt het tijdstip niet, kijk dan of de tijdzone in de projectinstellingen van Apps Script op Amsterdam staat.</p></section>
+  <section><h2>Waar je op moet letten</h2><ul><li>Met een gratis Google-account kun je vanuit scripts 100 ontvangers per dag mailen, met Google Workspace 1.500. Dat staat in de <a class="link" href="https://developers.google.com/apps-script/guides/services/quotas" target="_blank" rel="noopener">limieten van Google</a>.</li><li>Het script verstuurt wat er in de sheet staat. Zijn de cijfers niet bijgewerkt, dan mail je oude cijfers. Zet daarom de datum van de laatste update in je rapport.</li><li>Mislukt een verzending, dan zie je dat in Apps Script bij de uitvoeringen.</li></ul></section>
+  <a class="eigen" href="../../sheets/automatische-rapportage/"><span><strong>Komen je cijfers uit meer bronnen, of wil je een melding als je omzet onder je doel zakt?</strong><span>Verzamelt je verkoop- en advertentiecijfers en mailt elke dag of week een rapport. Vanaf € 114,95 incl. btw.</span></span><span class="btn btn-primary">Bekijk de sheet</span></a>
+  <section><h2>Lees ook</h2><div class="others">
+    <a href="../marge-berekenen-offerte/"><strong>Marge berekenen voor een offerte in de bouw</strong><span>Een rekenhulp voor je offerteprijs, met uitleg over marge en opslag.</span></a>
+    <a href="../dashboard-laten-maken-kosten/"><strong>Wat kost een dashboard laten maken?</strong><span>Prijzen per soort dashboard en wat de prijs hoger of lager maakt.</span></a>
+    <a href="../excel-of-google-sheets/"><strong>Excel of Google Sheets voor je bedrijf?</strong><span>De verschillen in samenwerken, automatiseren en grote bestanden.</span></a>
+  </div></section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img src="../../sheets/img/logo.png" alt="TabDigital" width="160" height="140" loading="lazy">
+        <p>Data-analyse en automatisering, met de tools die bij je passen.</p>
+      </div>
+      <nav aria-label="Voettekst">
+        <a href="../../">Home</a>
+        <a href="../../sheets/">Google Sheets</a>
+        <a href="../../kennis/">Kennis</a>
+        <a href="mailto:&#115;tijn&#64;tabdigital.nl">&#115;tijn&#64;tabdigital.nl</a>
+        <a href="https://www.linkedin.com/company/tabdigital-nl" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../../voorwaarden/">Algemene voorwaarden</a>
+        <a href="../../privacy/">Privacyverklaring</a>
+      </nav>
+    </div>
+    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476. Btw-id NL005387983B78.</p>
+  </div>
+</footer>
+<script src="../../sheets/menu.js?v=4" defer></script>
+<script src="../../sheets/btw.js?v=4" defer></script>
+
+<script src="/meting.js?v=1" defer></script>
+</body>
+</html>
