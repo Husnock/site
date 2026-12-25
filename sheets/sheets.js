@@ -25,7 +25,7 @@
   function sync() {
     var c = chosen();
     if (!c) return;
-    confirmBtn.querySelector('span').textContent = 'Bevestig ' + c.dataset.name;
+    if (confirmBtn) confirmBtn.querySelector('span').textContent = 'Bevestig ' + c.dataset.name;
     panel.querySelectorAll('[data-chosen-name]').forEach(function (n) { n.textContent = c.dataset.name; });
     panel.querySelectorAll('[data-chosen-price]').forEach(function (n) { n.textContent = c.dataset.price; });
     // Vragen die niet bij dit pakket horen, verdwijnen en worden niet meegestuurd.
@@ -39,19 +39,23 @@
   function goTo(el) { el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
 
   radios.forEach(function (r) { r.addEventListener('change', sync); });
-  confirmBtn.addEventListener('click', function () {
-    sync();
-    panel.hidden = false;
-    form.hidden = false;
-    done.hidden = true;
-    openedAt = openedAt || Date.now();
-    goTo(panel);
-    panel.querySelector('h2').focus({ preventScroll: true });
-  });
-  panel.querySelector('[data-change]').addEventListener('click', function () {
-    goTo(document.getElementById('pakketten'));
-    chosen().focus({ preventScroll: true });
-  });
+  // De maatwerkpagina heeft geen pakketten: daar staat het formulier meteen open.
+  if (!confirmBtn) openedAt = Date.now();
+  else {
+    confirmBtn.addEventListener('click', function () {
+      sync();
+      panel.hidden = false;
+      form.hidden = false;
+      done.hidden = true;
+      openedAt = openedAt || Date.now();
+      goTo(panel);
+      panel.querySelector('h2').focus({ preventScroll: true });
+    });
+    panel.querySelector('[data-change]').addEventListener('click', function () {
+      goTo(document.getElementById('pakketten'));
+      chosen().focus({ preventScroll: true });
+    });
+  }
 
   function setError(field, message) {
     var note = field.querySelector('[data-field-error]');

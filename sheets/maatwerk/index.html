@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maatwerk in Google Sheets | TabDigital</title>
+<meta name="description" content="Laat een dashboard, planning of automatisering in Google Sheets op maat maken. Beschrijf je idee en ontvang een vrijblijvende offerte.">
+<link rel="canonical" href="https://www.tabdigital.nl/sheets/maatwerk/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="TabDigital">
+<meta property="og:title" content="Maatwerk in Google Sheets | TabDigital">
+<meta property="og:description" content="Laat een dashboard, planning of automatisering in Google Sheets op maat maken. Beschrijf je idee en ontvang een vrijblijvende offerte.">
+<meta property="og:url" content="https://www.tabdigital.nl/sheets/maatwerk/">
+<meta property="og:image" content="https://www.tabdigital.nl/sheets/img/deel-marketing-dashboard.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/LOGO.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=4">
+</head>
+<body>
+<header>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a class="nav-logo" href="../../"><img src="../img/logo.png" alt="TabDigital, naar de homepage" width="160" height="140"></a>
+    <div class="nav-links" id="hoofdmenu">
+      <a href="../../#over-ons">Over ons</a>
+      <a href="../../#diensten">Diensten</a>
+      <a href="../../#projecten">Projecten</a>
+      <a href="../" aria-current="true">Google Sheets</a>
+      <a class="menu-only" href="../../#contact">Contact</a>
+    </div>
+    <a href="#aanvraag" class="btn btn-primary">Vraag aan</a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="hoofdmenu" data-open="Menu openen" data-sluit="Menu sluiten" aria-label="Menu openen"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+<main data-sheet="Maatwerk in Google Sheets">
+
+<div class="wrap">
+  <div class="page-head maat">
+    <p class="eyebrow">Maatwerk in Google Sheets</p>
+    <h1>Een Google Sheet <em>die nog niet bestaat</em></h1>
+    <p class="lead">Wil je een planning, voorraadlijst, rapport of koppeling die precies bij je werk past? Beschrijf je idee, dan bekijken we wat er mogelijk is en maken we een vrijblijvende offerte.</p>
+  </div>
+</div>
+<section class="alt" id="aanvraag">
+  <div class="wrap request">
+    <div class="request-intro">
+      <h2 tabindex="-1">Vertel wat je nodig hebt</h2>
+      <p>Weet je nog niet precies wat je wilt? Een korte omschrijving van het probleem is genoeg.</p>
+      <div class="picked"><span>Prijs</span><strong>Op offerte</strong><span>Stijn neemt binnen 1 werkdag contact met je op.</span></div>
+      <input type="radio" name="pakket" value="0" data-name="Op maat" data-price="prijs op offerte" checked hidden>
+    </div>
+    <div class="card">
+      <form novalidate>
+        <div class="field" data-id="opdracht" data-label="Wat wil je laten maken?" data-required="1" data-missing="Vul dit veld in.">
+          <label for="v-opdracht">Wat wil je laten maken?</label>
+          <textarea id="v-opdracht" name="opdracht" aria-describedby="v-opdracht-fout" aria-required="true" placeholder="Bijvoorbeeld een planning voor 12 medewerkers die iedereen op zijn telefoon kan bekijken" rows="3" maxlength="3000"></textarea>
+          <p class="err" id="v-opdracht-fout" data-field-error aria-live="polite"></p>
+        </div>
+        <div class="field" data-id="nu" data-label="Hoe doe je dit nu?">
+          <label for="v-nu">Hoe doe je dit nu? <span class="opt">(optioneel)</span></label>
+          <textarea id="v-nu" name="nu" aria-describedby="v-nu-fout" placeholder="Bijvoorbeeld in Excel, op papier of in een ander programma" rows="3" maxlength="3000"></textarea>
+          <p class="err" id="v-nu-fout" data-field-error aria-live="polite"></p>
+        </div>
+        <fieldset class="field" data-id="onderdelen" data-label="Wat moet de sheet kunnen?" data-required="1" data-missing="Kies minstens één optie." aria-describedby="v-onderdelen-fout">
+          <legend>Wat moet de sheet kunnen? <span class="opt">Meerdere antwoorden mogelijk</span></legend>
+          <div class="chips"><label><input type="checkbox" name="onderdelen" value="Overzicht of dashboard">Overzicht of dashboard</label><label><input type="checkbox" name="onderdelen" value="Berekeningen">Berekeningen</label><label><input type="checkbox" name="onderdelen" value="Automatische mails">Automatische mails</label><label><input type="checkbox" name="onderdelen" value="Gegevens importeren">Gegevens importeren</label><label><input type="checkbox" name="onderdelen" value="Koppeling met een ander programma">Koppeling met een ander programma</label><label><input type="checkbox" name="onderdelen" value="Weet ik nog niet">Weet ik nog niet</label></div>
+          <p class="err" id="v-onderdelen-fout" data-field-error aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="field" data-id="budget" data-label="Wat is je budget, inclusief btw?" aria-describedby="v-budget-fout">
+          <legend>Wat is je budget, inclusief btw? <span class="opt">(optioneel)</span></legend>
+          <div class="chips"><label><input type="radio" name="budget" value="Tot € 250">Tot € 250</label><label><input type="radio" name="budget" value="€ 250 tot € 500">€ 250 tot € 500</label><label><input type="radio" name="budget" value="€ 500 tot € 1.000">€ 500 tot € 1.000</label><label><input type="radio" name="budget" value="Meer dan € 1.000">Meer dan € 1.000</label><label><input type="radio" name="budget" value="Weet ik nog niet">Weet ik nog niet</label></div>
+          <p class="err" id="v-budget-fout" data-field-error aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="field" data-id="planning" data-label="Wanneer wil je het klaar hebben?" aria-describedby="v-planning-fout">
+          <legend>Wanneer wil je het klaar hebben? <span class="opt">(optioneel)</span></legend>
+          <div class="chips"><label><input type="radio" name="planning" value="Zo snel mogelijk">Zo snel mogelijk</label><label><input type="radio" name="planning" value="Binnen een maand">Binnen een maand</label><label><input type="radio" name="planning" value="Binnen 3 maanden">Binnen 3 maanden</label><label><input type="radio" name="planning" value="Geen haast">Geen haast</label></div>
+          <p class="err" id="v-planning-fout" data-field-error aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="field" data-id="klanttype" data-label="Vraag je dit aan als bedrijf of als particulier?" data-required="1" data-missing="Kies een van de opties." aria-describedby="v-klanttype-fout">
+          <legend>Vraag je dit aan als bedrijf of als particulier?</legend>
+          <div class="chips"><label><input type="radio" name="klanttype" value="Bedrijf">Bedrijf</label><label><input type="radio" name="klanttype" value="Particulier">Particulier</label></div>
+          <p class="err" id="v-klanttype-fout" data-field-error aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="field" data-id="taal" data-label="In welke taal wil je de sheet?" data-required="1" data-missing="Kies een van de opties." aria-describedby="v-taal-fout">
+          <legend>In welke taal wil je de sheet?</legend>
+          <div class="chips"><label><input type="radio" name="taal" value="Nederlands">Nederlands</label><label><input type="radio" name="taal" value="Engels">Engels</label><label><input type="radio" name="taal" value="Anders">Anders</label></div>
+          <p class="err" id="v-taal-fout" data-field-error aria-live="polite"></p>
+        </fieldset>
+        <div class="field" data-id="toelichting" data-label="Wil je nog iets kwijt?">
+          <label for="v-toelichting">Wil je nog iets kwijt? <span class="opt">(optioneel)</span></label>
+          <textarea id="v-toelichting" name="toelichting" aria-describedby="v-toelichting-fout" placeholder="Bijvoorbeeld wanneer je wilt starten, of een link naar een voorbeeldbestand" rows="3" maxlength="3000"></textarea>
+          <p class="err" id="v-toelichting-fout" data-field-error aria-live="polite"></p>
+        </div>
+        <div class="row">
+        <div class="field" data-id="naam" data-label="Naam" data-required="1" data-missing="Vul je naam in.">
+          <label for="v-naam">Naam</label>
+          <input type="text" id="v-naam" name="naam" aria-describedby="v-naam-fout" aria-required="true" autocomplete="name" maxlength="300">
+          <p class="err" id="v-naam-fout" data-field-error aria-live="polite"></p>
+        </div>
+        <div class="field" data-id="email" data-label="E-mailadres" data-required="1" data-missing="Vul je e-mailadres in.">
+          <label for="v-email">E-mailadres</label>
+          <input type="email" id="v-email" name="email" aria-describedby="v-email-fout" aria-required="true" autocomplete="email" maxlength="300">
+          <p class="err" id="v-email-fout" data-field-error aria-live="polite"></p>
+        </div>
+        <div class="field" data-id="bedrijf" data-label="Bedrijfsnaam">
+          <label for="v-bedrijf">Bedrijfsnaam <span class="opt">(optioneel)</span></label>
+          <input type="text" id="v-bedrijf" name="bedrijf" aria-describedby="v-bedrijf-fout" autocomplete="organization" maxlength="300">
+          <p class="err" id="v-bedrijf-fout" data-field-error aria-live="polite"></p>
+        </div>
+        <div class="field" data-id="telefoon" data-label="Telefoonnummer">
+          <label for="v-telefoon">Telefoonnummer <span class="opt">(optioneel)</span></label>
+          <input type="tel" id="v-telefoon" name="telefoon" aria-describedby="v-telefoon-fout" autocomplete="tel" maxlength="300">
+          <p class="err" id="v-telefoon-fout" data-field-error aria-live="polite"></p>
+        </div>
+        </div>
+        <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="alert" data-error role="alert" tabindex="-1" hidden>Versturen lukte niet. Je antwoorden staan er nog. Probeer het opnieuw of <a class="link" href="mailto:&#115;tijn&#64;tabdigital.nl">verstuur ze via je eigen mail</a>.</div>
+        <button type="submit" class="btn btn-primary"><span>Verstuur aanvraag</span></button>
+        <p class="privacy">Je aanvraag is vrijblijvend. Je betaalt pas na akkoord op de offerte. We gebruiken je gegevens alleen om op je aanvraag te reageren. Lees de <a class="link" href="../../privacy/" target="_blank">privacyverklaring</a> en de <a class="link" href="../../voorwaarden/" target="_blank">algemene voorwaarden</a>.</p>
+      </form>
+      <div class="done" data-done hidden>
+        <div data-sent><h3 tabindex="-1">Je aanvraag is verstuurd</h3><p>Bedankt. Stijn neemt binnen 1 werkdag contact met je op.</p></div>
+        <div data-mail hidden><h3 tabindex="-1">Verstuur de mail om je aanvraag af te ronden</h3><p>Je mailprogramma opent met je antwoorden erin. Na het versturen neemt Stijn binnen 1 werkdag contact met je op.</p><p>Opent er niets? <a class="link" data-mail-link href="mailto:&#115;tijn&#64;tabdigital.nl">Open de mail opnieuw</a> of schrijf naar &#115;tijn&#64;tabdigital.nl.</p></div>
+      </div>
+    <noscript><p>Het formulier heeft JavaScript nodig. Mail je aanvraag gerust naar &#115;tijn&#64;tabdigital.nl.</p></noscript>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="head"><h2>Zo werkt het</h2></div>
+    <ol class="steps">
+      <li><h3>Beschrijf je idee</h3><p>Je vult het formulier in. Dat is een vrijblijvende aanvraag, nog geen bestelling.</p></li>
+      <li><h3>We bespreken het samen</h3><p>Stijn neemt binnen 1 werkdag contact met je op om je wensen door te nemen.</p></li>
+      <li><h3>Je krijgt een offerte</h3><p>Daarin staan de werkzaamheden, de prijs, de levertijd en het aantal revisierondes.</p></li>
+      <li><h3>Wij bouwen, jij test</h3><p>Na je akkoord betaal je de eerste 50%. De rest betaal je bij oplevering.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="alt">
+  <div class="wrap">
+    <div class="head"><h2>Veelgestelde vragen</h2></div>
+    <div class="faq">
+      <details><summary>Wat kost maatwerk?</summary><p>Dat hangt af van wat de sheet moet kunnen. Je krijgt vooraf een offerte met een prijs en betaalt pas na je akkoord.</p></details>
+      <details><summary>Kun je mijn bestaande spreadsheet verbeteren?</summary><p>Vaak wel. Beschrijf wat er nu niet goed werkt. We bekijken de sheet eerst, zodat duidelijk is wat er mogelijk is.</p></details>
+      <details><summary>Kan de sheet gekoppeld worden aan een ander programma?</summary><p>Dat hangt af van de toegang die dat programma biedt. Noem het programma in je aanvraag, dan zoeken we het uit. Stuur geen wachtwoorden of API-sleutels mee.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img src="../img/logo.png" alt="TabDigital" width="160" height="140" loading="lazy">
+        <p>Data-analyse en automatisering, met de tools die bij je passen.</p>
+      </div>
+      <nav aria-label="Voettekst">
+        <a href="../../">Home</a>
+        <a href="../">Google Sheets</a>
+        <a href="mailto:&#115;tijn&#64;tabdigital.nl">&#115;tijn&#64;tabdigital.nl</a>
+        <a href="https://www.linkedin.com/company/tabdigital-nl" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../../voorwaarden/">Algemene voorwaarden</a>
+        <a href="../../privacy/">Privacyverklaring</a>
+      </nav>
+    </div>
+    <p class="foot-end">© 2026 TabDigital. Alle rechten voorbehouden. KvK 99445476. Btw-id NL005387983B78.</p>
+  </div>
+</footer>
+<script src="../menu.js?v=4" defer></script>
+<script src="../btw.js?v=4" defer></script>
+<script src="../sheets.js?v=4" defer></script>
+</body>
+</html>
