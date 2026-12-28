@@ -4,7 +4,7 @@
   'use strict';
 
   // Web-app-URL van het script "Websitestatistieken" (eindigt op /exec). Leeg = er wordt niets gemeten.
-  var ENDPOINT = '';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxZF7piOwyZIH_J7jEF8p8tQRf6oYYP3e1oIe8H8I8USXgS3V5CuaSbArr3DC5uqkGn3w/exec';
   var HOST = 'www.tabdigital.nl';
 
   var UIT = 'td-niet-meten';
