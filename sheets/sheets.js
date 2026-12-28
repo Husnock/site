@@ -134,7 +134,7 @@
     // text/plain voorkomt een CORS-preflight, die Apps Script niet beantwoordt.
     fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: abort.signal })
       .then(function (r) { return r.json(); })
-      .then(function (r) { if (!r.ok) throw new Error(r.error || 'onbekend'); finish(false); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'onbekend'); finish(false); document.dispatchEvent(new Event('td:aanvraag')); })
       .catch(function () { errorBox.hidden = false; errorBox.focus(); })
       .then(function () {
         clearTimeout(timer);
