@@ -1,11 +1,12 @@
+// Bij een wijziging: verhoog v= hier, in index.html en in app.js (Cloudflare bewaart .js uren).
 // Werkt ook zonder bereik in de gym: eerst het netwerk, anders de bewaarde versie.
-const C = 'training-2', F = ['./', 'oefeningen.js', 'figuur.js', 'app.js', 'manifest.webmanifest', 'logo-180.png', 'logo-192.png', 'logo-512.png'];
+const C = 'training-3', F = ['./', 'oefeningen.js?v=3', 'figuur.js?v=3', 'app.js?v=3', 'manifest.webmanifest', 'logo-180.png', 'logo-192.png', 'logo-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('training-') && n != C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method != 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
-    const c = await caches.open(C), oud = await c.match(e.request, { ignoreSearch: true });
+    const c = await caches.open(C), oud = await c.match(e.request);
     const net = fetch(e.request).then(r => { if (r.ok && !r.redirected) c.put(e.request, r.clone()); return r; });
     if (!oud) return net;
     net.catch(() => {});

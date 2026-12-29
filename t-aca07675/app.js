@@ -187,4 +187,4 @@ document.addEventListener('change', async ev => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { wakker(); tik(); } });
 setInterval(tik, 250); toon(); tik(); wakker(); requestAnimationFrame(n => beweeg(n));
-if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js').catch(() => {});
+if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=3').catch(() => {});
