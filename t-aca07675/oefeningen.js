@@ -6,6 +6,7 @@ const W = {
   A: { naam: 'Kracht A', sub: 'Kracht: trekken, duwen en dragen', oef: ['row', 'lat', 'bench', 'landmine', 'facepull', 'carry'] },
   B: { naam: 'Kracht B', sub: 'Explosief, schouders en onderarmen', oef: ['gooi', 'chop', 'cablerow', 'pushup', 'rotatie', 'pols', 'reverse'] },
   // ':1' achter een oefening kiest vast de kettlebellversie
+  warmkort: { naam: 'Warming-up', oef: ['pullapart', 'armcirkel'] },
   warmkb: { naam: 'Warming-up', oef: ['armcirkel', 'hinge'] },
   K1: { naam: 'Kettlebell 1', sub: 'Hele lichaam: squat, trekken en duwen', oef: ['squat', 'row:1', 'bench:1', 'gooi:1', 'chop:1'] },
   K2: { naam: 'Kettlebell 2', sub: 'Benen, schouders en romp', oef: ['lunge', 'landmine:1', 'rdl', 'carry:1', 'twist'] },
@@ -13,6 +14,18 @@ const W = {
   buikA: { naam: 'Buik A', oef: ['cablecrunch', 'kneeraise', 'plank'] },
   buikB: { naam: 'Buik B', oef: ['crunchmachine', 'pallof', 'deadbug'] },
 };
+// Voor trainingen op tijd: per soort de oefeningen waaruit de app kiest
+const TIJDEN = [30, 45, 60, 75, 90];
+for (const t of TIJDEN) W['T' + t] = { naam: t + ' minuten', oef: [] };
+const KEUZE = {
+  gym: { explosief: ['gooi'], trek: ['row', 'lat', 'cablerow'], duw: ['bench', 'landmine', 'pushup'], benen: ['squat', 'rdl', 'lunge'],
+    schouder: ['facepull', 'rotatie'], drager: ['carry'], arm: ['pols', 'reverse'], romp: ['chop', 'pallof', 'cablecrunch', 'deadbug', 'kneeraise', 'plank', 'crunchmachine'] },
+  kb: { explosief: ['gooi:1', 'cleanpress'], trek: ['row:1', 'pullover'], duw: ['bench:1', 'landmine:1', 'pushup'], benen: ['squat', 'rdl', 'lunge'],
+    drager: ['carry:1'], arm: ['reverse:1', 'pols:1'], romp: ['twist', 'chop:1', 'deadbug', 'plank'] },
+};
+// Belangrijkste eerst: bij weinig tijd valt de achterkant af
+const PLEKKEN = ['explosief', 'trek', 'duw', 'benen', 'romp', 'trek', 'schouder', 'duw', 'romp', 'benen', 'drager', 'arm', 'trek', 'duw', 'romp', 'arm', 'schouder', 'benen', 'romp', 'explosief'];
+const VOLGORDE = ['explosief', 'trek', 'duw', 'benen', 'schouder', 'drager', 'arm', 'romp'];
 const sta = { s: [98, 50], h: [98, 92], f: [111, 138], g: [85, 138] };
 const voet = { f: [105, 138], g: [95, 138] };
 const buk = { h: [82, 93], s: [121, 82], ...voet };
@@ -72,7 +85,7 @@ const O = {
       p: [{ h: [78, 112], s: [84, 70], a: [118, 86], f: [124, 116] }, { h: [78, 112], s: [76, 70], a: [92, 92], f: [124, 116] }], x: ['bank 56 100 118', 'kabel 184 90', 'lijn 128 102 128 126'] },
     { naam: 'Kettlebell gorilla row', kg: 14, tip: 'Brede stand, rug recht. Trek om en om; de andere hand duwt op de tweede kettlebell.', zoek: 'gorilla row kettlebell',
       p: [0, 1, 0, 2].map(i => ({ h: [80, 88], s: [118, 78], a: i == 1 ? [100, 88] : [112, 115], b: i == 2 ? [106, 90] : [130, 114], f: [94, 138], g: [80, 138] })), x: ['kb a', 'kb b'] }] },
-  pushup: { sets: 3, lo: 8, hi: 20, doel: '3 × max', t: 'reps', rust: 75, v: [
+  pushup: { sets: 3, lo: 8, hi: 20, doel: 'max', t: 'reps', rust: 75, v: [
     { naam: 'Push-ups', tip: 'Stop als je nog 2 goede herhalingen over hebt. Lijf in één rechte lijn.', zoek: 'push up techniek',
       p: [{ s: [130, 101], h: [90, 113], a: [134, 137], f: [46, 136] }, { s: [135, 121], h: [94, 126], a: [134, 137], f: [46, 136] }] }] },
   rotatie: { sets: 2, lo: 15, hi: 15, t: 'kg', per: 'per arm', rust: 60, v: [
@@ -94,13 +107,13 @@ const O = {
     { naam: 'Heupscharnier zonder gewicht', tip: 'Duw je heupen naar achteren met een rechte rug en kom weer omhoog.', zoek: 'hip hinge exercise',
       p: [{ ...sta, ...voet, a: [106, 87] }, { ...buk, a: [100, 100] }] }] },
   squat: { sets: 3, lo: 8, hi: 12, t: 'kg', rust: 90, v: [
-    { naam: 'Goblet squat', kg: 14, tip: 'Kettlebell tegen je borst. Zak tussen je heupen, borst omhoog, hele voet op de grond.', zoek: 'kettlebell goblet squat',
+    { naam: 'Goblet squat', kg: 14, tip: 'Kettlebell tegen je borst. Zak tussen je heupen, borst omhoog, hele voet op de grond. Een dumbbell kan ook.', zoek: 'kettlebell goblet squat',
       p: [{ ...sta, ...voet, a: [113, 54] }, { h: [78, 114], s: [95, 76], ...voet, a: [111, 80] }], x: ['kb a'] }] },
   lunge: { sets: 3, lo: 8, hi: 8, t: 'kg', per: 'per been', rust: 90, v: [
-    { naam: 'Reverse lunge', kg: 10, tip: 'Stap naar achteren en zak recht naar beneden. Duw jezelf omhoog met je voorste been.', zoek: 'kettlebell goblet reverse lunge',
+    { naam: 'Reverse lunge', kg: 10, tip: 'Stap naar achteren en zak recht naar beneden. Duw jezelf omhoog met je voorste been. Een dumbbell kan ook.', zoek: 'kettlebell goblet reverse lunge',
       p: [{ ...sta, ...voet, a: [113, 54] }, { h: [92, 108], s: [94, 66], f: [116, 138], g: [66, 137], a: [109, 70] }], x: ['kb a'] }] },
   rdl: { sets: 3, lo: 10, hi: 12, t: 'kg', rust: 90, v: [
-    { naam: 'Romanian deadlift', kg: 14, tip: 'Duw je heupen naar achteren, knieën licht gebogen. Kettlebell dicht langs je benen, rug recht.', zoek: 'kettlebell romanian deadlift',
+    { naam: 'Romanian deadlift', kg: 14, tip: 'Duw je heupen naar achteren, knieën licht gebogen. Gewicht dicht langs je benen, rug recht. Een dumbbell kan ook.', zoek: 'kettlebell romanian deadlift',
       p: [{ ...sta, ...voet, a: [108, 86] }, { ...buk, a: [116, 116] }], x: ['kb a'] }] },
   cleanpress: { sets: 3, lo: 6, hi: 6, t: 'kg', per: 'per arm', rust: 120, v: [
     { naam: 'Clean en press', kg: 10, tip: 'Haal de kettlebell met je heupen naar je schouder en duw hem recht omhoog. Laat hem dicht langs je lijf komen.', zoek: 'single arm kettlebell clean and press',

@@ -6,12 +6,12 @@ const bewaar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } cat
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const getal = v => { const n = parseFloat(String(v).replace(',', '.')); return n >= 0 && n < 10000 ? n : ''; };
 const nl = n => String(n).replace('.', ',');
-const def = (id, i) => ({ ...O[id], per: O[id].per || '', ...O[id].v[i], i });
+const def = (id, i, n) => { const d = { ...O[id], per: O[id].per || '', ...O[id].v[i], i }; if (n) d.sets = n; return d; };
 const varnr = id => Math.min(S.v[id] || 0, O[id].v.length - 1);
-const uit = x => { const [id, i] = x.split(':'); return { id, i: i ? +i : varnr(id), vast: !!i }; };
+const uit = x => { if (x.id) return x; const [id, i] = x.split(':'); return { id, i: i ? +i : varnr(id), vast: !!i }; };
 const eenheid = { kg: 'reps', reps: 'reps', sec: 'sec', min: 'min', m: 'meter' };
 const metKg = d => d.t == 'kg' || d.t == 'm';
-const doel = d => (d.doel || `${d.sets} × ${d.lo == d.hi ? d.lo : d.lo + '–' + d.hi}`) + (d.t == 'sec' ? ' sec' : d.t == 'min' ? ' min' : d.t == 'm' ? ' m' : '') + (d.per ? ' ' + d.per : '');
+const doel = d => `${d.sets} × ${d.doel || (d.lo == d.hi ? d.lo : d.lo + '–' + d.hi)}` + (d.t == 'sec' ? ' sec' : d.t == 'min' ? ' min' : d.t == 'm' ? ' m' : '') + (d.per ? ' ' + d.per : '');
 const vorige = (id, i) => { for (let n = S.log.length; n--;) { const e = S.log[n].ex.find(e => e.id == id && e.i == i); if (e) return e; } };
 const setTekst = (e, d) => {
   const k = [...new Set(e.sets.map(s => s.kg))];
@@ -26,12 +26,36 @@ function volgende() {
   const l = [...S.log].reverse(), k = l.find(x => x.w.some(w => w == 'A' || w == 'B')), b = l.find(x => x.w.some(w => w.startsWith('buik')));
   return { kracht: k && k.w.includes('A') ? 'B' : 'A', buik: b && b.w.includes('buikA') ? 'buikB' : 'buikA' };
 }
-function gekozen() {
-  const v = volgende(), k = kies || v.kracht, b = k == 'buik' || k[0] != 'K' && (buik ?? k == 'A');
-  return { k, b, w: [...(k == 'buik' ? [] : [k[0] == 'K' ? 'warmkb' : 'warm', k]), ...(b ? [v.buik] : [])] };
+// Geschatte seconden: 3,5 sec per herhaling, rust na elke set, 45 sec om te wisselen
+const setDuur = d => (d.t == 'min' ? d.hi * 60 : d.t == 'sec' ? d.hi : d.t == 'm' ? 40 : (d.doel ? 12 : d.hi) * 3.5 * (d.per ? 2 : 1)) + d.rust;
+const duur = x => { const { id, i, n } = uit(x), d = def(id, i, n); return d.sets * setDuur(d) + 45; };
+const totaal = l => l.reduce((s, x) => s + duur(x), 0);
+const warmVoor = k => k[0] == 'K' || k[0] == 'T' && S.plek == 'kb' ? 'warmkb' : k == 'T30' ? 'warmkort' : 'warm';
+function stelSamen(k) {
+  const pot = KEUZE[S.plek == 'kb' ? 'kb' : 'gym'], tijd = k.slice(1) * 60 - totaal(W[warmVoor(k)].oef), kant = {}, l = [];
+  const laatst = id => S.log.findLastIndex(t => t.ex.some(e => e.id == id));
+  for (const s in pot) { // wat je het langst niet deed komt eerst; na 'Andere oefeningen' is het willekeurig
+    const a = pot[s].map(x => ({ ...uit(x), s, w: schud ? Math.random() : laatst(uit(x).id) })).sort((a, b) => a.w - b.w);
+    kant[s] = a.map(({ w, ...x }) => ({ ...x, n: O[x.id].sets }));
+  }
+  for (const s of PLEKKEN) {
+    if (s == 'explosief' && k == 'T30') continue;
+    const n = (kant[s] || []).findIndex(x => totaal(l) + duur(x) <= tijd);
+    if (n >= 0) l.push(...kant[s].splice(n, 1));
+  }
+  for (const x of l) { const y = { ...x, n: x.n + 1 }; if (x.n < 4 && totaal(l) - duur(x) + duur(y) <= tijd) x.n++; }
+  const groep = x => ['trek', 'duw', 'benen'].includes(x.s) ? 1 : VOLGORDE.indexOf(x.s);
+  return l.sort((a, b) => groep(a) - groep(b));
 }
-function maakSets(id, i) {
-  const d = def(id, i), o = vorige(id, i);
+let schud = 0, plan = null;
+function planVoor(k) { const h = k + S.plek + S.log.length + JSON.stringify(S.v) + schud; if (plan?.h != h) plan = { h, l: stelSamen(k) }; return plan.l; }
+const oefVan = (x, k) => x[0] == 'T' ? planVoor(x) : W[x].oef;
+function gekozen() {
+  const v = volgende(), k = kies || v.kracht, b = k == 'buik' || !'KT'.includes(k[0]) && (buik ?? k == 'A');
+  return { k, b, w: [...(k == 'buik' ? [] : [warmVoor(k), k]), ...(b ? [v.buik] : [])] };
+}
+function maakSets(id, i, n) {
+  const d = def(id, i, n), o = vorige(id, i);
   return Array.from({ length: d.sets }, (_, n) => { const s = o && (o.sets[n] || o.sets.at(-1)); return { kg: s ? s.kg : d.kg ?? '', r: s ? s.r : d.doel ? '' : d.lo, ok: 0 }; });
 }
 const fig = (id, i, k = '') => `<svg class="fig ${k}" viewBox="0 0 200 150" data-id="${id}" data-i="${i}" role="img" aria-label="Voorbeeld van ${esc(O[id].v[i].naam)}"></svg>`;
@@ -41,12 +65,15 @@ function thuis() {
   const knop = (id, t) => `<button data-kies="${id}" aria-pressed="${k == id}">${t}</button>`;
   main.className = 'thuis';
   main.innerHTML = `<header><h1>${k == 'buik' ? W[v.buik].naam : W[k].naam}${k != 'buik' && b ? ' + buik' : ''}</h1>
-    <p>${k == 'buik' ? 'Ongeveer 15 minuten' : W[k].sub}${!kies && k != 'buik' ? '. Deze is nu aan de beurt.' : ''}</p></header>
+    <p>${W[k]?.sub ? W[k].sub + '. ' : k[0] == 'T' ? 'Automatisch samengesteld. ' : ''}${!kies ? 'Deze is nu aan de beurt. ' : ''}Duurt ongeveer ${Math.round(totaal(w.flatMap(x => oefVan(x))) / 60)} minuten.</p></header>
   <div class="keuze">${knop('A', 'Kracht A')}${knop('B', 'Kracht B')}${knop('buik', 'Alleen buik')}${['K1', 'K2', 'K3'].map(x => knop(x, W[x].naam)).join('')}</div>
-  ${k == 'buik' || k[0] == 'K' ? '' : `<label class="aan"><input type="checkbox" id="buik" ${b ? 'checked' : ''}> ${W[v.buik].naam} erbij doen</label>`}
+  <h2>Op tijd</h2>
+  <div class="keuze vijf">${TIJDEN.map(t => `<button data-kies="T${t}" aria-pressed="${k == 'T' + t}" aria-label="${t} minuten">${t}<small> min</small></button>`).join('')}</div>
+  ${k[0] == 'T' ? `<div class="keuze twee"><button data-plek="gym" aria-pressed="${S.plek != 'kb'}">Gym</button><button data-plek="kb" aria-pressed="${S.plek == 'kb'}">Kettlebell</button></div><button class="stil" data-schud>Andere oefeningen</button>` : ''}
+  ${k == 'buik' || 'KT'.includes(k[0]) ? '' : `<label class="aan"><input type="checkbox" id="buik" ${b ? 'checked' : ''}> ${W[v.buik].naam} erbij doen</label>`}
   <button class="groot" data-start>Start training</button>
   ${melding ? `<p class="meld" role="status">${esc(melding)}</p>` : ''}
-  ${w.map(x => `<h2>${W[x].naam}</h2><ul class="lijst">${W[x].oef.map(x => { const { id, i } = uit(x), d = def(id, i); return `<li>${fig(id, d.i, 'mini')}<div><b>${d.naam}</b><span>${doel(d)}</span></div></li>`; }).join('')}</ul>`).join('')}
+  ${w.map(x => `<h2>${W[x].naam}</h2><ul class="lijst">${oefVan(x).map(x => { const { id, i, n } = uit(x), d = def(id, i, n); return `<li>${fig(id, d.i, 'mini')}<div><b>${d.naam}</b><span>${doel(d)}</span></div></li>`; }).join('')}</ul>`).join('')}
   <h2>Gedaan</h2>
   ${S.log.length ? [...S.log].reverse().slice(0, 40).map(l => `<details><summary><b>${datum(l.d)}</b> ${l.w.filter(x => !x.startsWith('warm') || l.w.length == 1).map(x => W[x].naam).join(' + ')}</summary>
     <dl>${l.ex.map(e => { const d = def(e.id, e.i); return `<dt>${d.naam}</dt><dd>${setTekst(e, d)}</dd>`; }).join('')}</dl>
@@ -56,7 +83,7 @@ function thuis() {
 }
 
 function oefening() {
-  const c = S.cur, e = c.ex[c.n], d = def(e.id, e.i), o = vorige(e.id, e.i), laatste = c.n == c.ex.length - 1;
+  const c = S.cur, e = c.ex[c.n], d = def(e.id, e.i, e.n), o = vorige(e.id, e.i), laatste = c.n == c.ex.length - 1;
   const kg = metKg(d), tijd = d.t == 'sec' || d.t == 'min';
   main.className = 'bezig';
   main.innerHTML = `<nav><button class="stil" data-stop>Sluit</button><span>${W[e.w].naam}, ${c.n + 1} van ${c.ex.length}</span><button class="stil" data-klaar>Klaar</button></nav>
@@ -139,10 +166,12 @@ document.addEventListener('click', ev => {
   if (!('wis' in q)) wisId = null;
   if ('over' in q) { if (klok?.op) return stopwatchKlaar(); klok = null; return tik(); }
   if ('erbij' in q) { klok.tot += 15000; klok.duur += 15; return tik(); }
-  if (q.kies) { kies = q.kies; buik = null; melding = ''; return toon(); }
+  if (q.kies) { kies = q.kies; buik = null; schud = 0; melding = ''; return toon(); }
+  if (q.plek) { S.plek = q.plek; schud = 0; bewaar(); return toon(); }
+  if ('schud' in q) { schud++; return toon(); }
   if ('start' in q) {
     const { w } = gekozen(); melding = '';
-    S.cur = { n: 0, ex: w.flatMap(x => W[x].oef.map(o => { const { id, i, vast } = uit(o); return { id, i, vast, w: x, sets: maakSets(id, i) }; })) };
+    S.cur = { n: 0, ex: w.flatMap(x => oefVan(x).map(o => { const { id, i, vast, n } = uit(o); return { id, i, vast, n, w: x, sets: maakSets(id, i, n) }; })) };
     navigator.storage?.persist?.().catch(() => {}); bewaar(); wakker(); return toon(1);
   }
   if ('wis' in q) { if (wisId == q.wis) { S.log = S.log.filter(l => l.d != q.wis); wisId = null; bewaar(); toon(); } else { wisId = q.wis; b.textContent = 'Tik nog eens om te verwijderen'; } return; }
@@ -156,7 +185,7 @@ document.addEventListener('click', ev => {
     return c.ex.some(e => e.sets.some(s => s.ok)) ? klaar() : (S.cur = null, klok = null, bewaar(), tik(), wakker(), toon(1));
   }
   if (q.n) { if (klok?.op) stopwatchKlaar(); c.n = +q.n; bewaar(); return toon(1); }
-  if (q.var) { if (+q.var == e.i) return; e.i = S.v[e.id] = +q.var; e.sets = maakSets(e.id, e.i); if (klok?.op) klok = null; bewaar(); tik(); return toon(); }
+  if (q.var) { if (+q.var == e.i) return; e.i = S.v[e.id] = +q.var; e.sets = maakSets(e.id, e.i, e.n); if (klok?.op) klok = null; bewaar(); tik(); return toon(); }
   if (q.st) {
     const s = e.sets[q.s], v = Math.max(0, Math.round(((+s[q.k] || 0) + +q.st) * 100) / 100); s[q.k] = v;
     $(`#${q.k}${q.s}`).value = nl(v); return bewaar();
@@ -187,4 +216,4 @@ document.addEventListener('change', async ev => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { wakker(); tik(); } });
 setInterval(tik, 250); toon(); tik(); wakker(); requestAnimationFrame(n => beweeg(n));
-if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=3').catch(() => {});
+if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=4').catch(() => {});
