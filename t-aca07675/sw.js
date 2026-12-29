@@ -1,7 +1,7 @@
 // Werkt ook zonder bereik in de gym: eerst het netwerk, anders de bewaarde versie.
-const C = 'training-1', F = ['./', 'oefeningen.js', 'figuur.js', 'app.js', 'manifest.webmanifest', 'icoon.png'];
+const C = 'training-2', F = ['./', 'oefeningen.js', 'figuur.js', 'app.js', 'manifest.webmanifest', 'logo-180.png', 'logo-192.png', 'logo-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('training-') && n != C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method != 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {

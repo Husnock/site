@@ -5,10 +5,17 @@ const W = {
   warm: { naam: 'Warming-up', oef: ['roei', 'pullapart', 'armcirkel'] },
   A: { naam: 'Kracht A', sub: 'Kracht: trekken, duwen en dragen', oef: ['row', 'lat', 'bench', 'landmine', 'facepull', 'carry'] },
   B: { naam: 'Kracht B', sub: 'Explosief, schouders en onderarmen', oef: ['gooi', 'chop', 'cablerow', 'pushup', 'rotatie', 'pols', 'reverse'] },
+  // ':1' achter een oefening kiest vast de kettlebellversie
+  warmkb: { naam: 'Warming-up', oef: ['armcirkel', 'hinge'] },
+  K1: { naam: 'Kettlebell 1', sub: 'Hele lichaam: squat, trekken en duwen', oef: ['squat', 'row:1', 'bench:1', 'gooi:1', 'chop:1'] },
+  K2: { naam: 'Kettlebell 2', sub: 'Benen, schouders en romp', oef: ['lunge', 'landmine:1', 'rdl', 'carry:1', 'twist'] },
+  K3: { naam: 'Kettlebell 3', sub: 'Explosief en bovenlichaam', oef: ['cleanpress', 'gooi:1', 'row:1', 'pushup', 'pullover'] },
   buikA: { naam: 'Buik A', oef: ['cablecrunch', 'kneeraise', 'plank'] },
   buikB: { naam: 'Buik B', oef: ['crunchmachine', 'pallof', 'deadbug'] },
 };
 const sta = { s: [98, 50], h: [98, 92], f: [111, 138], g: [85, 138] };
+const voet = { f: [105, 138], g: [95, 138] };
+const buk = { h: [82, 93], s: [121, 82], ...voet };
 const zit = { h: [84, 106], f: [118, 138], g: [112, 138] };
 const O = {
   roei: { sets: 1, lo: 5, hi: 5, t: 'min', rust: 0, v: [
@@ -83,6 +90,27 @@ const O = {
       p: [{ ...sta, e: [96, 69], a: [104, 86] }, { ...sta, e: [96, 69], a: [111, 57] }], x: ['db a'] },
     { naam: 'Reverse curls kettlebell', kg: 10, tip: 'Handpalmen naar beneden, polsen recht, ellebogen stil langs je lijf.', zoek: 'kettlebell reverse curl',
       p: [{ ...sta, e: [96, 69], a: [104, 86] }, { ...sta, e: [96, 69], a: [111, 57] }], x: ['kb a'] }] },
+  hinge: { sets: 1, lo: 10, hi: 10, t: 'reps', rust: 0, v: [
+    { naam: 'Heupscharnier zonder gewicht', tip: 'Duw je heupen naar achteren met een rechte rug en kom weer omhoog.', zoek: 'hip hinge exercise',
+      p: [{ ...sta, ...voet, a: [106, 87] }, { ...buk, a: [100, 100] }] }] },
+  squat: { sets: 3, lo: 8, hi: 12, t: 'kg', rust: 90, v: [
+    { naam: 'Goblet squat', kg: 14, tip: 'Kettlebell tegen je borst. Zak tussen je heupen, borst omhoog, hele voet op de grond.', zoek: 'kettlebell goblet squat',
+      p: [{ ...sta, ...voet, a: [113, 54] }, { h: [78, 114], s: [95, 76], ...voet, a: [111, 80] }], x: ['kb a'] }] },
+  lunge: { sets: 3, lo: 8, hi: 8, t: 'kg', per: 'per been', rust: 90, v: [
+    { naam: 'Reverse lunge', kg: 10, tip: 'Stap naar achteren en zak recht naar beneden. Duw jezelf omhoog met je voorste been.', zoek: 'kettlebell goblet reverse lunge',
+      p: [{ ...sta, ...voet, a: [113, 54] }, { h: [92, 108], s: [94, 66], f: [116, 138], g: [66, 137], a: [109, 70] }], x: ['kb a'] }] },
+  rdl: { sets: 3, lo: 10, hi: 12, t: 'kg', rust: 90, v: [
+    { naam: 'Romanian deadlift', kg: 14, tip: 'Duw je heupen naar achteren, knieën licht gebogen. Kettlebell dicht langs je benen, rug recht.', zoek: 'kettlebell romanian deadlift',
+      p: [{ ...sta, ...voet, a: [108, 86] }, { ...buk, a: [116, 116] }], x: ['kb a'] }] },
+  cleanpress: { sets: 3, lo: 6, hi: 6, t: 'kg', per: 'per arm', rust: 120, v: [
+    { naam: 'Clean en press', kg: 10, tip: 'Haal de kettlebell met je heupen naar je schouder en duw hem recht omhoog. Laat hem dicht langs je lijf komen.', zoek: 'single arm kettlebell clean and press',
+      p: [{ ...buk, a: [110, 116] }, { ...sta, ...voet, a: [112, 44] }, { ...sta, ...voet, a: [102, 24] }, { ...sta, ...voet, a: [112, 44] }], x: ['kbv a'] }] },
+  twist: { sets: 3, lo: 10, hi: 10, t: 'kg', per: 'per kant', rust: 60, v: [
+    { naam: 'Russian twist', kg: 10, tip: 'Leun iets achterover en draai vanuit je borst van links naar rechts. Rug lang, hakken op de grond.', zoek: 'kettlebell russian twist',
+      p: [{ h: [84, 131], s: [66, 95], f: [124, 138], a: [100, 98] }, { h: [84, 131], s: [66, 95], f: [124, 138], a: [80, 113] }], x: ['kb a'] }] },
+  pullover: { sets: 3, lo: 10, hi: 10, t: 'kg', rust: 60, v: [
+    { naam: 'Kettlebell pullover', kg: 10, tip: 'Laat de kettlebell met bijna gestrekte armen achter je hoofd zakken. Onderrug blijft op de grond.', zoek: 'kettlebell pullover floor',
+      p: [{ s: [70, 128], h: [112, 130], a: [74, 91], f: [144, 138] }, { s: [70, 128], h: [112, 130], a: [38, 109], f: [144, 138] }], x: ['kbv a'] }] },
   cablecrunch: { sets: 3, lo: 10, hi: 15, t: 'kg', rust: 60, v: [
     { naam: 'Cable crunch', tip: 'Rol je bovenlijf op en trek niet met je armen.', zoek: 'kneeling cable crunch',
       p: [{ h: [90, 110], s: [98, 69], a: [116, 54], f: [64, 137] }, { h: [90, 110], s: [120, 86], a: [140, 96], k: [135, 99], f: [64, 137] }], x: ['kabel 150 4'] }] },
