@@ -1,7 +1,8 @@
 const $ = s => document.querySelector(s), main = $('main'), KEY = 'training1';
 let S = { log: [], cur: null, v: {} };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
-let kies = null, buik = null, klok = null, melding = '', wisId = null, ac = null, slot = null;
+if (!Array.isArray(S.gw)) S.gw = []; // gewicht: [{ d: '2026-12-29', kg: 80 }], één per dag, op datum
+let tab = 'training', punt = null, kies = null, buik = null, klok = null, melding = '', wisId = null, ac = null, slot = null;
 const bewaar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { melding = 'Opslaan lukt niet in deze browser. Staat privémodus aan?'; } };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const getal = v => { const n = parseFloat(String(v).replace(',', '.')); return n >= 0 && n < 10000 ? n : ''; };
@@ -64,7 +65,7 @@ function thuis() {
   const { k, b, w } = gekozen(), v = volgende();
   const knop = (id, t) => `<button data-kies="${id}" aria-pressed="${k == id}">${t}</button>`;
   main.className = 'thuis';
-  main.innerHTML = `<header><h1>${k == 'buik' ? W[v.buik].naam : W[k].naam}${k != 'buik' && b ? ' + buik' : ''}</h1>
+  main.innerHTML = `${tabs()}<header><h1>${k == 'buik' ? W[v.buik].naam : W[k].naam}${k != 'buik' && b ? ' + buik' : ''}</h1>
     <p>${W[k]?.sub ? W[k].sub + '. ' : k[0] == 'T' ? 'Automatisch samengesteld. ' : ''}${!kies ? 'Deze is nu aan de beurt. ' : ''}Duurt ongeveer ${Math.round(totaal(w.flatMap(x => oefVan(x))) / 60)} minuten.</p></header>
   <div class="keuze">${knop('A', 'Kracht A')}${knop('B', 'Kracht B')}${knop('buik', 'Alleen buik')}${['K1', 'K2', 'K3'].map(x => knop(x, W[x].naam)).join('')}</div>
   <h2>Op tijd</h2>
@@ -73,12 +74,56 @@ function thuis() {
   ${k == 'buik' || 'KT'.includes(k[0]) ? '' : `<label class="aan"><input type="checkbox" id="buik" ${b ? 'checked' : ''}> ${W[v.buik].naam} erbij doen</label>`}
   <button class="groot" data-start>Start training</button>
   ${melding ? `<p class="meld" role="status">${esc(melding)}</p>` : ''}
-  ${w.map(x => `<h2>${W[x].naam}</h2><ul class="lijst">${oefVan(x).map(x => { const { id, i, n } = uit(x), d = def(id, i, n); return `<li>${fig(id, d.i, 'mini')}<div><b>${d.naam}</b><span>${doel(d)}</span></div></li>`; }).join('')}</ul>`).join('')}
-  <h2>Gedaan</h2>
+  ${w.map(x => `<h2>${W[x].naam}</h2><ul class="lijst">${oefVan(x).map(x => { const { id, i, n } = uit(x), d = def(id, i, n); return `<li>${fig(id, d.i, 'mini')}<div><b>${d.naam}</b><span>${doel(d)}</span></div></li>`; }).join('')}</ul>`).join('')}`;
+}
+const tabs = () => `<nav class="tabs">${[['training', 'Training'], ['gewicht', 'Gewicht'], ['gedaan', 'Gedaan']].map(([id, t]) => `<button data-tab="${id}" ${tab == id ? 'aria-current="page"' : ''}>${t}</button>`).join('')}</nav>`;
+const vandaag = () => new Date().toLocaleDateString('sv');
+const dagNr = d => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
+const dag = (d, jaar) => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', ...(jaar && { year: 'numeric' }) });
+const kg1 = n => n.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const plusmin = n => (Math.abs(n) < .05 ? '' : n > 0 ? '+' : '−') + kg1(Math.abs(n));
+function perWeek(l) { // helling van de rechte lijn door de laatste 4 weken
+  const eind = dagNr(l.at(-1).d), p = l.filter(m => eind - dagNr(m.d) <= 28).map(m => [dagNr(m.d), m.kg]);
+  if (p.length < 3 || eind - p[0][0] < 7) return null;
+  const x = p.reduce((s, q) => s + q[0], 0) / p.length, y = p.reduce((s, q) => s + q[1], 0) / p.length;
+  return 7 * p.reduce((s, q) => s + (q[0] - x) * (q[1] - y), 0) / p.reduce((s, q) => s + (q[0] - x) ** 2, 0);
+}
+function grafiek() {
+  const l = S.gw, B = Math.min(innerWidth, 560) - 32, H = 220, L = 38, R = 14, T = 14, O2 = 26, st = S.streef;
+  const w = l.map(m => m.kg).concat(st || []), stap = [1, 2, 5, 10, 20, 50].find(s => (Math.max(...w) - Math.min(...w)) / s <= 4) || 100;
+  let lo = Math.floor(Math.min(...w) / stap) * stap, hi = Math.ceil(Math.max(...w) / stap) * stap; if (hi - lo < 2 * stap) { hi += stap; if (hi - lo < 2 * stap) lo -= stap; }
+  const a = dagNr(l[0].d), z = dagNr(l.at(-1).d), X = d => L + (dagNr(d) - a) / (z - a) * (B - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - O2);
+  let s = ''; for (let v = lo; v <= hi; v += stap) s += `<line class="ras" x1="${L}" x2="${B - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  if (st) s += `<line class="streef" x1="${L}" x2="${B - R}" y1="${Y(st)}" y2="${Y(st)}"/><text class="goud" x="${L + 4}" y="${Y(st) - 6}">Streefgewicht</text>`;
+  s += `<text x="${L}" y="${H - 6}">${dag(l[0].d)}</text><text x="${B - R}" y="${H - 6}" text-anchor="end">${dag(l.at(-1).d)}</text>`;
+  s += `<polyline class="lijn" points="${l.map(m => X(m.d).toFixed(1) + ',' + Y(m.kg).toFixed(1)).join(' ')}"/>`;
+  const p = l.find(m => m.d == punt) || l.at(-1);
+  if (l.length <= 31) s += l.map(m => `<circle class="stip" cx="${X(m.d)}" cy="${Y(m.kg)}" r="4"/>`).join('');
+  s += `<circle class="stip nu" cx="${X(p.d)}" cy="${Y(p.kg)}" r="7"/>`;
+  return `<p class="punt" aria-live="polite"><b>${kg1(p.kg)} kg</b> op ${dag(p.d, 1)}</p><svg id="grafiek" width="${B}" height="${H}" role="img" aria-label="Verloop van je gewicht, van ${kg1(l[0].kg)} naar ${kg1(l.at(-1).kg)} kg">${s}</svg>`;
+}
+function gewicht() {
+  const l = S.gw, n = l.at(-1), e = l[0], w = n && perWeek(l), v = n && n.kg - e.kg, st = S.streef;
+  main.className = 'thuis';
+  main.innerHTML = `${tabs()}<header><h1>${n ? kg1(n.kg) + ' kg' : 'Gewicht'}</h1>
+    <p>${!n ? 'Vul je eerste meting in. Je gewicht blijft alleen op dit toestel.' : l.length < 2 ? `Eerste meting op ${dag(n.d)}. Vanaf de tweede zie je hier je verloop.`
+      : `${Math.abs(v) < .05 ? 'Gelijk gebleven' : plusmin(v) + ' kg'} sinds ${dag(e.d)}.${w == null ? '' : Math.abs(w) < .05 ? ' De laatste weken stabiel.' : ` Nu ongeveer ${plusmin(w)} kg per week.`}`}${n && st ? (n.kg > st + .05 ? ` Nog ${kg1(n.kg - st)} kg tot je streefgewicht.` : n.kg > st - .05 ? ' Je zit op je streefgewicht.' : ` Je zit ${kg1(st - n.kg)} kg onder je streefgewicht.`) : ''}</p></header>
+  ${melding ? `<p class="meld" role="status">${esc(melding)}</p>` : ''}
+  <form id="gwform" class="gwform"><label>Gewicht in kg<input id="gwkg" inputmode="decimal" autocomplete="off" placeholder="${n ? kg1(n.kg) : '80,0'}"></label>
+    <label>Datum<input id="gwdag" type="date" value="${vandaag()}" max="${vandaag()}"></label><button class="groot">Bewaar gewicht</button></form>
+  ${l.length > 1 ? grafiek() : ''}
+  <p class="tipje">Weeg je op een vast moment, bijvoorbeeld 's ochtends voor het ontbijt. Een kilo schommeling per dag is normaal, dus kijk naar de lijn over weken.</p>
+  <div class="gwform"><label>Streefgewicht in kg (mag leeg)<input id="streef" inputmode="decimal" autocomplete="off" value="${st ? esc(nl(st)) : ''}"></label></div>
+  ${l.length ? `<h2>Metingen</h2><ul class="lijst">${l.map((m, i) => `<li><b>${kg1(m.kg)} kg</b><span>${dag(m.d, 1)}${i ? `, ${plusmin(m.kg - l[i - 1].kg)}` : ''}</span><button class="stil" data-gwwis="${esc(m.d)}">${wisId == 'g' + m.d ? 'Tik nog eens' : 'Verwijder'}</button></li>`).reverse().join('')}</ul>` : ''}`;
+}
+function gedaan() {
+  main.className = 'thuis';
+  main.innerHTML = `${tabs()}<h1>Gedaan</h1>
+  ${melding ? `<p class="meld" role="status">${esc(melding)}</p>` : ''}
   ${S.log.length ? [...S.log].reverse().slice(0, 40).map(l => `<details><summary><b>${datum(l.d)}</b> ${l.w.filter(x => !x.startsWith('warm') || l.w.length == 1).map(x => W[x].naam).join(' + ')}</summary>
     <dl>${l.ex.map(e => { const d = def(e.id, e.i); return `<dt>${d.naam}</dt><dd>${setTekst(e, d)}</dd>`; }).join('')}</dl>
     <button class="stil" data-wis="${l.d}">${wisId == l.d ? 'Tik nog eens om te verwijderen' : 'Verwijder training'}</button></details>`).join('') : '<p>Nog geen trainingen. Na je eerste training zie je hier je gewichten en herhalingen terug.</p>'}
-  <h2>Back-up</h2><p>Je gegevens staan alleen op dit toestel. Bewaar af en toe een back-up.</p>
+  <h2>Back-up</h2><p>Je trainingen en gewicht staan alleen op dit toestel. Bewaar af en toe een back-up.</p>
   <div class="keuze twee"><button data-export>Bewaar back-up</button><label class="knop">Zet terug<input type="file" id="import" accept=".json,application/json"></label></div>`;
 }
 
@@ -102,7 +147,7 @@ function oefening() {
 const veld = (n, k, v, u, st) => `<div class="veld"><button data-st="${-st}" data-k="${k}" data-s="${n}" aria-label="${u} minder">−</button><label><input inputmode="decimal" autocomplete="off" id="${k}${n}" data-k="${k}" data-s="${n}" value="${esc(nl(v))}" placeholder="–" aria-label="${u}, set ${n + 1}"><small>${u}</small></label><button data-st="${st}" data-k="${k}" data-s="${n}" aria-label="${u} meer">+</button></div>`;
 
 function toon(top) {
-  S.cur ? oefening() : thuis();
+  S.cur ? oefening() : ({ gewicht, gedaan }[tab] || thuis)();
   if (top) scrollTo(0, 0);
   figs = [...document.querySelectorAll('.fig')]; beweeg(performance.now(), 1);
 }
@@ -154,6 +199,11 @@ function klaar() {
   else melding = 'Er waren geen sets afgevinkt, dus er is niets opgeslagen.';
   S.cur = null; klok = null; kies = buik = null; bewaar(); tik(); wakker(); toon(1);
 }
+const kgOk = v => { const n = getal(v); return n >= 30 && n <= 300 ? Math.round(n * 10) / 10 : null; };
+function leesGewicht(t) {
+  const j = JSON.parse(t);
+  return { gw: (Array.isArray(j.gw) ? j.gw : []).map(m => ({ d: String(m.d), kg: kgOk(m.kg) })).filter(m => /^\d{4}-\d\d-\d\d$/.test(m.d) && dagNr(m.d) > 0 && m.kg), streef: kgOk(j.streef) };
+}
 function leesBackup(t) {
   const j = JSON.parse(t); if (!Array.isArray(j.log)) throw 0;
   return j.log.map(l => ({ d: Number(l.d), w: l.w.filter(w => Object.hasOwn(W, w)), ex: l.ex.filter(e => Object.hasOwn(O, e.id) && O[e.id].v[e.i]).map(e => ({ id: e.id, i: Number(e.i), sets: e.sets.map(s => ({ kg: getal(s.kg), r: getal(s.r) })) })) })).filter(l => l.d > 0 && l.ex.length);
@@ -163,9 +213,11 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
   const q = b.dataset, c = S.cur, e = c && c.ex[c.n];
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
-  if (!('wis' in q)) wisId = null;
+  if (!('wis' in q) && !('gwwis' in q)) wisId = null;
   if ('over' in q) { if (klok?.op) return stopwatchKlaar(); klok = null; return tik(); }
   if ('erbij' in q) { klok.tot += 15000; klok.duur += 15; return tik(); }
+  if (q.tab) { tab = q.tab; melding = ''; punt = null; return toon(1); }
+  if (q.gwwis) { if (wisId == 'g' + q.gwwis) { S.gw = S.gw.filter(m => m.d != q.gwwis); wisId = punt = null; melding = ''; bewaar(); toon(); } else { wisId = 'g' + q.gwwis; b.textContent = 'Tik nog eens'; } return; }
   if (q.kies) { kies = q.kies; buik = null; schud = 0; melding = ''; return toon(); }
   if (q.plek) { S.plek = q.plek; schud = 0; bewaar(); return toon(); }
   if ('schud' in q) { schud++; return toon(); }
@@ -176,7 +228,7 @@ document.addEventListener('click', ev => {
   }
   if ('wis' in q) { if (wisId == q.wis) { S.log = S.log.filter(l => l.d != q.wis); wisId = null; bewaar(); toon(); } else { wisId = q.wis; b.textContent = 'Tik nog eens om te verwijderen'; } return; }
   if ('export' in q) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ log: S.log })], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ log: S.log, gw: S.gw, streef: S.streef })], { type: 'application/json' }));
     a.download = `training-${new Date().toLocaleDateString('sv')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return;
   }
   if (!c) return;
@@ -206,14 +258,30 @@ document.addEventListener('input', ev => { const q = ev.target.dataset; if (S.cu
 document.addEventListener('focusin', ev => ev.target.matches('.veld input') && ev.target.select());
 document.addEventListener('change', async ev => {
   if (ev.target.id == 'buik') { buik = ev.target.checked; toon(); }
+  if (ev.target.id == 'streef') { const v = ev.target.value.trim(); S.streef = v ? kgOk(v) : null; melding = v && !S.streef ? 'Vul een streefgewicht in tussen 30 en 300 kg, of laat het leeg.' : ''; bewaar(); toon(); }
   if (ev.target.id == 'import') {
     try {
-      const n = leesBackup(await ev.target.files[0].text()), heb = new Set(S.log.map(l => l.d)), bij = n.filter(l => !heb.has(l.d));
-      S.log = [...S.log, ...bij].sort((a, b) => a.d - b.d); melding = `Back-up teruggezet: ${bij.length} ${bij.length == 1 ? 'training' : 'trainingen'} toegevoegd.`; bewaar();
+      const tekst = await ev.target.files[0].text(), g = leesGewicht(tekst), dagen = new Set(S.gw.map(m => m.d)), gbij = g.gw.filter(m => !dagen.has(m.d)), n = leesBackup(tekst), heb = new Set(S.log.map(l => l.d)), bij = n.filter(l => !heb.has(l.d));
+      S.log = [...S.log, ...bij].sort((a, b) => a.d - b.d); melding = `Back-up teruggezet: ${bij.length} ${bij.length == 1 ? 'training' : 'trainingen'} en ${gbij.length} ${gbij.length == 1 ? 'gewichtsmeting' : 'gewichtsmetingen'} toegevoegd.`;
+      S.gw = [...S.gw, ...gbij].sort((a, b) => a.d < b.d ? -1 : 1); S.streef ||= g.streef; bewaar();
     } catch { melding = 'Dit bestand is geen back-up van deze app.'; }
     toon(1);
   }
 });
+document.addEventListener('submit', ev => {
+  ev.preventDefault(); const kg = kgOk($('#gwkg').value), d = $('#gwdag').value || vandaag();
+  if (!kg || d > vandaag()) { melding = kg ? 'Kies vandaag of een eerdere datum.' : 'Vul een gewicht in tussen 30 en 300 kg.'; const w = $('#gwkg').value; toon(); $('#gwkg').value = w; $('#gwdag').value = d; return; }
+  const was = S.gw.some(m => m.d == d); S.gw = [...S.gw.filter(m => m.d != d), { d, kg }].sort((a, b) => a.d < b.d ? -1 : 1);
+  punt = d; melding = `${was ? 'Meting aangepast' : 'Bewaard'}: ${kg1(kg)} kg op ${dag(d)}.`; navigator.storage?.persist?.().catch(() => {}); bewaar(); toon(1);
+});
+// Tik of sleep over de grafiek om een meting af te lezen
+const wijs = ev => {
+  const g = ev.target.closest?.('#grafiek'); if (!g || ev.type == 'pointermove' && ev.pointerType == 'touch' && !ev.isPrimary) return;
+  const x = ev.clientX - g.getBoundingClientRect().left, l = S.gw, a = dagNr(l[0].d), z = dagNr(l.at(-1).d), t = a + (x - 38) / (g.clientWidth - 52) * (z - a);
+  const p = l.reduce((b, m) => Math.abs(dagNr(m.d) - t) < Math.abs(dagNr(b.d) - t) ? m : b).d;
+  if (p != punt) { punt = p; const h = document.createElement('div'); h.innerHTML = grafiek(); $('.punt').innerHTML = h.querySelector('.punt').innerHTML; g.innerHTML = h.querySelector('svg').innerHTML; }
+};
+document.addEventListener('pointerdown', wijs); document.addEventListener('pointermove', wijs);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { wakker(); tik(); } });
 setInterval(tik, 250); toon(); tik(); wakker(); requestAnimationFrame(n => beweeg(n));
-if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=4').catch(() => {});
+if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=5').catch(() => {});

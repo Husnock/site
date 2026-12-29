@@ -29,7 +29,13 @@ button:disabled{opacity:.35}:focus-visible{outline:3px solid #ffd27a;outline-off
 .lijst{list-style:none;margin:0;padding:0}.lijst li{display:flex;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid #1d6148}
 .lijst span{display:block;color:#bfe0cf}.mini{width:84px;flex:none;background:#b9552a;border-radius:8px}
 details{border-bottom:1px solid #1d6148}summary{padding:13px 0;cursor:pointer}dl{margin:0 0 6px}dt{font-weight:650}dd{margin:0 0 8px;color:#bfe0cf}
-nav{display:flex;justify-content:space-between;align-items:center;margin:-8px -10px 0}nav span{font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:-8px 0 0;border-bottom:1px solid #1d6148}.tabs button{background:none;color:#bfe0cf;border-radius:0;border-bottom:4px solid transparent}.tabs [aria-current]{color:#fbf7ec;border-color:#d9622f}
+.gwform{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.gwform .groot{grid-column:1/-1;margin:0}.gwform label{font-size:15px;color:#bfe0cf}
+.gwform input{display:block;width:100%;height:56px;margin-top:4px;border:0;border-radius:10px;background:#16543d;color:#fbf7ec;font:700 20px system-ui,sans-serif;padding:0 12px;-webkit-appearance:none}.gwform div,.gwform:not(form) label{grid-column:1/-1}
+.punt{margin:22px 0 0}.punt b{font-size:20px}#grafiek{display:block;touch-action:pan-y;cursor:crosshair}#grafiek text{fill:#bfe0cf;font-size:13px}#grafiek .goud{fill:#ffd27a}
+.ras{stroke:#1d6148}.streef{stroke:#ffd27a;stroke-width:2;stroke-dasharray:5 5}.lijn{fill:none;stroke:#fbf7ec;stroke-width:2;stroke-linejoin:round}.stip{fill:#fbf7ec;stroke:#0c3b2a;stroke-width:2}.nu{fill:#d9622f}
+.tipje{color:#bfe0cf;font-size:15px}.lijst li>span{margin-right:auto}
+main>nav:not(.tabs){display:flex;justify-content:space-between;align-items:center;margin:-8px -10px 0}main>nav span{font-size:15px}
 .stap{display:flex;margin:0 0 6px}.stap button{flex:1;padding:0;min-height:28px;background:none;border-radius:4px}
 .stap button::before{content:"";display:block;height:6px;margin:0 2px;border-radius:3px;background:#2b7357}
 .stap .ok::before{background:#d9622f}.stap [aria-current]::before{height:12px;background:#fbf7ec}
@@ -59,5 +65,5 @@ nav{display:flex;justify-content:space-between;align-items:center;margin:-8px -1
 </style></head><body>
 <main></main>
 <div id="klok" role="timer" hidden><span>Rust</span><b>0:00</b><button data-erbij>+15 sec</button><button data-over>Sla over</button></div>
-<script src="oefeningen.js?v=4"></script><script src="figuur.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="oefeningen.js?v=5"></script><script src="figuur.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>
