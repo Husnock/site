@@ -68,7 +68,7 @@ function bewaar(pad, d) {
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nl = n => Math.round(n).toLocaleString('nl-NL');
-const kort = n => n < 1000 ? n : (Math.floor(n / 100) / 10).toLocaleString('nl-NL', { maximumFractionDigits: n < 1e5 ? 1 : 0 }) + 'k';
+const kort = n => n < 1e5 ? nl(n) : (Math.floor(n / 100) / 10).toLocaleString('nl-NL', { maximumFractionDigits: 0 }) + 'k';
 const stapOk = (v, max = 2e5) => { v = String(v).trim(); return /^(\d+|\d{1,3}([. ]\d{3})+)$/.test(v) && +v.replace(/\D/g, '') <= max ? +v.replace(/\D/g, '') : null; };
 const datumOk = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)) && new Date(d + 'T12:00:00Z').toISOString().slice(0, 10) == d;
 const dagNr = d => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
@@ -283,4 +283,4 @@ sessie = lees('stappen-sessie');
 if (sessie) { bron = lees('stappen-kopie') || {}; bouw(); status = 'Gegevens laden…'; }
 toon(); haal();
 addEventListener('online', haal);
-if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=1').catch(() => {});
+if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=2').catch(() => {});
