@@ -1,11 +1,71 @@
-// Gegevens staan alleen op het toestel. De trainingsapp op hetzelfde domein gebruikt 'training1'; daar schrijven we nooit in.
-const $ = s => document.querySelector(s), main = $('main'), KEY = 'stappen1';
-// st: { '2027-01-02': 8400 }, doelen: { '2027-01': { dag, gem, tot } } geldt vanaf die maand, gw: [{ d, kg }] op datum
+// Gegevens staan in Supabase, per account. Alleen wie is ingelogd kan zijn eigen regels lezen en wijzigen (RLS).
+// De sleutel hieronder is de publieke; die mag in de pagina staan.
+// maanden/2027-01: { dagen: { '2027-01-02': 8400 }, doel: { dag, gem, tot } } (doel geldt vanaf die maand)
+// gewicht/2027: { kg: { '2027-01-02': 82.4 } }, instellingen/gewicht: { streef }. Verwijderd = null.
+// De trainingsapp op hetzelfde domein gebruikt 'training1'; die lezen we alleen.
+const API = 'https://oidlgxkvwisgmisqmdmb.supabase.co', PUB = 'sb_publishable_bhz_RFN3XdDuSt3IjipBRw_FbZDt0HG';
+const $ = s => document.querySelector(s), main = $('main');
 let S = { st: {}, doelen: {}, gw: [], streef: null };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const vandaag = () => new Date().toLocaleDateString('sv');
 let tab = 'stappen', dagNu = vandaag(), maand = dagNu.slice(0, 7), dagKies = dagNu, punt = null, wisId = null, melding = '';
-const bewaar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { melding = 'Opslaan lukt niet in deze browser. Staat privémodus aan?'; } };
+let live = false, status = '', wacht = 0, rij = Promise.resolve(), bron = {}, sessie = null, verversing = null;
+const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const leg = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const weg = () => { sessie = null; live = false; bron = {}; leg('stappen-sessie', null); leg('stappen-kopie', null); bouw(); };
+async function vraag(pad, body, token) {
+  const a = await fetch(API + pad, { method: body ? 'POST' : 'GET', cache: 'no-store', signal: AbortSignal.timeout(15000), headers: { apikey: PUB, 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) }, body: body && JSON.stringify(body) });
+  const t = await a.text(); if (!a.ok) throw { http: a.status }; return t ? JSON.parse(t) : null;
+}
+const neem = s => { sessie = { a: s.access_token, r: s.refresh_token, tot: Date.now() + s.expires_in * 1000 }; leg('stappen-sessie', sessie); };
+async function token() { // vernieuwt de sessie op tijd, één keer tegelijk
+  if (!sessie) throw { uit: 1 };
+  if (sessie.tot - Date.now() < 60000) await (verversing ||= (async () => {
+    const nieuwer = lees('stappen-sessie'); if (nieuwer?.tot > sessie.tot + 1000) { sessie = nieuwer; if (sessie.tot - Date.now() > 60000) return; }
+    try { const s = await vraag('/auth/v1/token?grant_type=refresh_token', { refresh_token: sessie.r }); if (!sessie) throw { uit: 1 }; neem(s); }
+    catch (e) { if ([400, 401, 403].includes(e.http)) { weg(); throw { uit: 1 }; } throw e; }
+  })().finally(() => verversing = null));
+  return sessie.a;
+}
+const api = async (pad, body) => vraag('/rest/v1/' + pad, body, await token());
+function samen(a, b) { const o = { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] == 'object' ? samen(o[k] || {}, b[k]) : b[k]; return o; }
+const uitgelogd = () => { weg(); status = ''; melding = 'Je bent uitgelogd. Log opnieuw in.'; toon(1); };
+let bezig = false;
+async function haal() {
+  if (bezig || wacht || !sessie) return; bezig = true;
+  try {
+    const l = await api('stappen?select=pad,data'); if (wacht || !sessie) return;
+    bron = Object.fromEntries(l.map(x => [x.pad, x.data])); leg('stappen-kopie', bron);
+    const was = status, oud = JSON.stringify(S), eerst = !live; live = true; status = ''; bouw();
+    if (eerst || was || oud != JSON.stringify(S)) ververs();
+  } catch (e) {
+    if (e.uit || e.http == 401) return uitgelogd();
+    status = 'Geen verbinding. Wat je ziet kan verouderd zijn.'; live = false; ververs();
+  } finally { bezig = false; }
+}
+function bouw() { // S opbouwen uit wat de database gaf
+  const st = {}, doelen = {}, gw = [];
+  const van = s => Object.entries(bron).filter(([p]) => p.startsWith(s + '/')).map(([p, d]) => [p.slice(s.length + 1), d]);
+  for (const [m, d] of van('maanden')) {
+    for (const [x, v] of Object.entries(d.dagen || {})) if (datumOk(x) && Number.isFinite(v)) st[x] = v;
+    if (d.doel) doelen[m] = d.doel;
+  }
+  for (const [, d] of van('gewicht')) for (const [x, v] of Object.entries(d.kg || {})) if (datumOk(x) && Number.isFinite(v)) gw.push({ d: x, kg: v });
+  S = { st, doelen, gw: opDatum(gw), streef: bron['instellingen/gewicht']?.streef || null };
+}
+// Schrijven: één tegelijk, op volgorde. Alleen de gewijzigde velden gaan mee.
+function bewaar(pad, d) {
+  wacht++;
+  rij = rij.then(async () => {
+    const doe = () => api('rpc/stappen_bewaar', { p_pad: pad, p_data: d });
+    let mis = null;
+    try { await doe(); } catch (e) { mis = e; if (!e.uit && (!e.http || e.http >= 500)) { await new Promise(r => setTimeout(r, 700)); try { await doe(); mis = null; } catch (x) { mis = x; } } }
+    if (!mis) { bron[pad] = samen(bron[pad] || {}, d); leg('stappen-kopie', bron); }
+    wacht--;
+    if (mis?.uit || mis?.http == 401) return uitgelogd();
+    if (mis) { $('#confetti')?.remove(); melding = 'Niet opgeslagen. Controleer je verbinding en probeer het nog eens.'; }
+    if (mis || !wacht) { const oud = JSON.stringify(S); bouw(); if (mis || oud != JSON.stringify(S)) ververs(); }
+  });
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nl = n => Math.round(n).toLocaleString('nl-NL');
 const kort = n => n < 1000 ? n : (Math.floor(n / 100) / 10).toLocaleString('nl-NL', { maximumFractionDigits: n < 1e5 ? 1 : 0 }) + 'k';
@@ -28,19 +88,33 @@ function cijfers(m) {
   return { n: v.length, tot, gem: v.length ? tot / v.length : 0, gehaald: D.dag ? v.filter(x => x >= D.dag).length : 0, D };
 }
 const tabs = () => `<nav class="tabs">${[['stappen', 'Stappen'], ['gewicht', 'Gewicht'], ['maanden', 'Maanden']].map(([id, t]) => `<button data-tab="${id}" ${tab == id ? 'aria-current="page"' : ''}>${t}</button>`).join('')}</nav>`;
-const meld = () => melding ? `<p class="meld" role="status">${esc(melding)}</p>` : '';
+const meld = () => status ? `<p class="meld" role="status">${esc(status)}</p>` : melding ? `<p class="meld" role="status">${esc(melding)}</p>` : '';
 
 // Het pad loopt door de heuvels; de wandelaar staat op het deel van je maanddoel dat je gehad hebt
 const padX = t => 24 + t * 312, padY = t => 104 - 30 * t - 9 * Math.sin(t * Math.PI * 3);
 function landschap(p) {
   const punten = (a, b) => Array.from({ length: 41 }, (_, i) => a + (b - a) * i / 40).map(t => `${padX(t).toFixed(1)},${padY(t).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 360 132" role="img" aria-label="${p == null ? 'Nog geen maanddoel' : Math.floor(p * 100) + '% van je maanddoel'}">
-  <circle cx="284" cy="52" r="42" fill="#ffd0a0"/>
-  <path d="M0 70Q60 30 130 62T260 58T360 44V132H0Z" fill="#f2648f"/><path d="M0 92Q80 62 170 84T360 62V132H0Z" fill="#b8327a"/><path d="M0 122Q70 104 150 112T360 92V132H0Z" fill="#2d1145"/>
-  ${p == null ? '' : `<polyline points="${punten(0, 1)}" fill="none" stroke="#fff3ec" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
-  ${p > 0 ? `<polyline points="${punten(0, Math.min(p, 1))}" fill="none" stroke="#fff3ec" stroke-width="5" stroke-linecap="round"/>` : ''}
-  <path d="M${padX(1)} ${padY(1)}v-26l16 6-16 7" fill="#ff8a3d" stroke="#fff3ec" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="${padX(Math.min(p, 1))}" cy="${padY(Math.min(p, 1))}" r="8" fill="#ff8a3d" stroke="#fff3ec" stroke-width="3"/>`}</svg>`;
+  <circle cx="284" cy="52" r="42" fill="#ffe8cf"/>
+  <path d="M0 70Q60 30 130 62T260 58T360 44V132H0Z" fill="#ffa0bd"/><path d="M0 92Q80 62 170 84T360 62V132H0Z" fill="#d3a8ea"/><path d="M0 122Q70 104 150 112T360 92V132H0Z" fill="#fff3ee"/>
+  ${p == null ? '' : `<polyline points="${punten(0, 1)}" fill="none" stroke="#6b2f8f" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+  ${p > 0 ? `<polyline points="${punten(0, Math.min(p, 1))}" fill="none" stroke="#6b2f8f" stroke-width="5" stroke-linecap="round"/>` : ''}
+  <path d="M${padX(1)} ${padY(1)}v-26l16 6-16 7" fill="#ff8a3d" stroke="#6b2f8f" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="${padX(Math.min(p, 1))}" cy="${padY(Math.min(p, 1))}" r="8" fill="#ff8a3d" stroke="#6b2f8f" stroke-width="3"/>`}</svg>`;
+}
+const KLEUR = ['#ff8f45', '#ee6fa5', '#a66bd0', '#ffd166', '#ff6f7d'];
+const slinger = () => { // hangt boven de maand als de gekozen dag gehaald is
+  const y = x => 4 + 26 * Math.abs(Math.sin(x / 120 * Math.PI));
+  return `<svg id="slinger" viewBox="0 0 360 52" aria-hidden="true"><path d="M${Array.from({ length: 73 }, (_, i) => `${i * 5} ${y(i * 5).toFixed(1)}`).join('L')}" fill="none" stroke="#6b2f8f" stroke-width="1.5"/>${Array.from({ length: 15 }, (_, i) => { const x = 12 + i * 24; return `<path d="M${x - 8} ${y(x - 8).toFixed(1)}L${x + 8} ${y(x + 8).toFixed(1)}L${x} ${(y(x) + 19).toFixed(1)}Z" fill="${KLEUR[i % 5]}"/>`; }).join('')}</svg>`;
+};
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('#confetti')?.remove(); const v = document.createElement('div'); v.id = 'confetti'; v.setAttribute('aria-hidden', 'true'); document.body.append(v);
+  for (let i = 0; i < 110; i++) {
+    const s = document.createElement('i'), zij = Math.random() * 160 - 80; s.style.cssText = `left:${Math.random() * 100}%;background:${KLEUR[i % 5]}`; v.append(s);
+    s.animate([{ transform: 'none' }, { transform: `translate(${zij}px,${innerHeight + 50}px) rotate(${Math.random() * 1400 - 700}deg) rotateX(${Math.random() * 1400}deg)` }], { duration: 2200 + Math.random() * 1800, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.2,.7,1)', fill: 'both' });
+  }
+  setTimeout(() => v.remove(), 5200);
 }
 function stand(c) {
   const { D } = c, m = maand, nuM = dagNu.slice(0, 7);
@@ -59,8 +133,8 @@ function kalender(D) {
   }).join('')}</div>`;
 }
 function stappen() {
-  const c = cijfers(maand), { D } = c, v = S.st[dagKies], kaal = mNaam(maand, 0);
-  main.innerHTML = `${tabs()}<header class="top"><div class="maand"><button data-m="-1" aria-label="Vorige maand">‹</button><b>${groot1(mNaam(maand))}</b><button data-m="1" aria-label="Volgende maand" ${maand >= dagNu.slice(0, 7) ? 'disabled' : ''}>›</button></div>
+  const c = cijfers(maand), { D } = c, v = S.st[dagKies], kaal = mNaam(maand, 0), feest = D.dag && v >= D.dag;
+  main.innerHTML = `${tabs()}<header class="top ${feest ? 'feest' : ''}">${feest ? slinger() : ''}<div class="maand"><button data-m="-1" aria-label="Vorige maand">‹</button><b>${groot1(mNaam(maand))}</b><button data-m="1" aria-label="Volgende maand" ${maand >= dagNu.slice(0, 7) ? 'disabled' : ''}>›</button></div>
     <h1>${nl(c.tot)}</h1><p>${c.tot && !D.totDoel ? 'stappen in totaal. ' : ''}${stand(c)}</p>${landschap(D.totDoel ? c.tot / D.totDoel : null)}</header>
   <div class="cijfers"><div><b>${c.n ? nl(c.gem) : '–'}</b><span>gemiddeld per dag${D.gemDoel ? `, doel ${nl(D.gemDoel)}` : ''}</span></div>
     <div><b>${D.dag ? `${c.gehaald} van ${c.n}` : c.n}</b><span>${D.dag ? 'ingevulde dagen dagdoel gehaald' : 'dagen ingevuld'}</span></div></div>
@@ -109,7 +183,7 @@ function grafiek() {
 function gewicht() {
   const l = S.gw, n = l.at(-1), e = l[0], w = n && perWeek(l), v = n && n.kg - e.kg, st = S.streef, tr = uitTraining().l.length;
   main.innerHTML = `${tabs()}<header class="kop"><h1>${n ? kg1(n.kg) + ' kg' : 'Gewicht'}</h1>
-    <p>${!n ? 'Vul je eerste meting in. Je gewicht blijft alleen op dit toestel.' : l.length < 2 ? `Eerste meting op ${dag(n.d)}. Vanaf de tweede zie je hier je verloop.`
+    <p>${!n ? 'Vul je eerste meting in.' : l.length < 2 ? `Eerste meting op ${dag(n.d)}. Vanaf de tweede zie je hier je verloop.`
       : `${Math.abs(v) < .05 ? 'Gelijk gebleven' : plusmin(v) + ' kg'} sinds ${dag(e.d)}.${w == null ? '' : Math.abs(w) < .05 ? ' De laatste weken stabiel.' : ` Nu ongeveer ${plusmin(w)} kg per week.`}`}${n && st ? (n.kg > st + .05 ? ` Nog ${kg1(n.kg - st)} kg tot je streefgewicht.` : n.kg > st - .05 ? ' Je zit op je streefgewicht.' : ` Je zit ${kg1(st - n.kg)} kg onder je streefgewicht.`) : ''}</p></header>
   ${meld()}
   ${tr ? `<button data-training style="width:100%">Neem ${tr} ${tr == 1 ? 'meting' : 'metingen'} over uit je trainingsapp</button>` : ''}
@@ -125,68 +199,72 @@ function maanden() {
   main.innerHTML = `${tabs()}<header class="kop"><h1>Maanden</h1><p>${l.length ? `${nl(l.reduce((s, x) => s + x.tot, 0))} stappen in totaal. Tik op een maand om hem te openen.` : 'Nog geen stappen ingevuld. Elke maand komt hier onder elkaar te staan.'}</p></header>
   ${meld()}
   ${l.map(x => `<button class="mnd" data-open="${x.m}"><span>${groot1(mNaam(x.m))}<b>${nl(x.tot)}</b></span><i style="width:${x.tot / max * 100}%"></i><small>Gemiddeld ${nl(x.gem)} per dag${x.D.dag ? `, ${x.gehaald} van ${x.n} dagen gehaald` : ''}</small></button>`).join('')}
-  <h2>Back-up</h2><p>Je stappen en gewicht staan alleen op dit toestel. Bewaar af en toe een back-up.</p>
-  <div class="twee"><button data-export>Bewaar back-up</button><label class="knop" style="color:inherit;font-size:inherit">Zet terug<input type="file" id="import" accept=".json,application/json"></label></div>`;
+  <p style="margin-top:28px"><button data-uit>Log uit</button></p>`;
 }
-function toon(top) { ({ stappen, gewicht, maanden })[tab](); if (top) scrollTo(0, 0); }
-const enkel = (n, a, b) => `${n} ${n == 1 ? a : b}`;
+function inlog() {
+  main.innerHTML = `<header class="top" style="padding-top:40px"><h1 style="font-size:44px">Stappen</h1><p>Log in met hetzelfde account als je Maandbudget.</p>${landschap(null).replace('Nog geen maanddoel', 'Heuvels bij zonsondergang')}</header>
+  ${meld()}<form id="inform"><label class="breed">E-mailadres<input id="inmail" type="email" autocomplete="username" required></label><label class="breed">Wachtwoord<input id="inww" type="password" autocomplete="current-password" required></label><button class="groot">Log in</button></form>`;
+}
+// Opnieuw tekenen na nieuws uit de database, zonder te wissen wat je aan het typen bent
+const getypt = () => [...document.querySelectorAll('input[id]')].filter(i => i.value != i.defaultValue).map(i => [i.id, i.value]);
+const vulIn = l => { for (const [id, v] of l) { const i = $('#' + id); if (i) i.value = v; } };
+function ververs() { const l = getypt(), f = document.activeElement?.id; toon(); vulIn(l); if (f) document.getElementById(f)?.focus({ preventScroll: true }); }
+function toon(top) { (sessie ? { stappen, gewicht, maanden }[tab] : inlog)(); if (top) scrollTo(0, 0); }
 function zeker(b, id) { if (wisId == id) { wisId = null; return true; } wisId = id; b.textContent = 'Tik nog eens'; }
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
   const q = b.dataset;
-  if (!q.stwis && !q.gwwis) wisId = null;
+  if (!q.stwis && !q.gwwis) wisId = null; else if (!live) return;
   if (q.tab) { tab = q.tab; melding = ''; punt = null; return toon(1); }
   if (q.m) { maand = mPlus(maand, +q.m); dagKies = maand == dagNu.slice(0, 7) ? dagNu : maand + '-01'; melding = ''; return toon(); }
   if (q.open) { tab = 'stappen'; maand = q.open; dagKies = maand == dagNu.slice(0, 7) ? dagNu : maand + '-01'; melding = ''; return toon(1); }
   if (q.dag) { dagKies = q.dag; melding = ''; toon(); const i = $('#stn'); i.focus(); i.select(); return; }
-  if (q.stwis && zeker(b, q.stwis)) { delete S.st[q.stwis]; melding = `${groot1(dag(q.stwis))} verwijderd.`; bewaar(); return toon(); }
-  if (q.gwwis && zeker(b, q.gwwis)) { S.gw = S.gw.filter(m => m.d != q.gwwis); punt = null; melding = ''; bewaar(); return toon(); }
-  if ('training' in q) { const t = uitTraining(), n = voegGw(t.l); S.streef ||= t.streef; melding = `${enkel(n, 'meting', 'metingen')} overgenomen.`; bewaar(); return toon(1); }
-  if ('export' in q) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'stappen', ...S })], { type: 'application/json' }));
-    a.download = `stappen-${vandaag()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  if (q.stwis && zeker(b, q.stwis)) { delete S.st[q.stwis]; melding = `${groot1(dag(q.stwis))} verwijderd.`; bewaar('maanden/' + q.stwis.slice(0, 7), { dagen: { [q.stwis]: null } }); return toon(); }
+  if (q.gwwis && zeker(b, q.gwwis)) { S.gw = S.gw.filter(m => m.d != q.gwwis); punt = null; melding = ''; bewaar('gewicht/' + q.gwwis.slice(0, 4), { kg: { [q.gwwis]: null } }); return toon(); }
+  if ('training' in q && live) {
+    const t = uitTraining(), jaren = {}; for (const m of t.l) (jaren[m.d.slice(0, 4)] ||= {})[m.d] = m.kg;
+    const n = voegGw(t.l); for (const y in jaren) bewaar('gewicht/' + y, { kg: jaren[y] });
+    if (!S.streef && t.streef) { S.streef = t.streef; bewaar('instellingen/gewicht', { streef: t.streef }); }
+    melding = `${n} ${n == 1 ? 'meting' : 'metingen'} overgenomen.`; return toon(1);
   }
+  if ('uit' in q) { const t = sessie?.a; weg(); melding = ''; status = ''; tab = 'stappen'; toon(1); if (t) vraag('/auth/v1/logout?scope=local', {}, t).catch(() => {}); }
 });
 const fout = t => { // melding tonen zonder in te typen waarden te wissen
-  const was = [...document.querySelectorAll('input[id]:not([type=file])')].map(i => [i.id, i.value]); melding = t; toon(); for (const [id, v] of was) $('#' + id).value = v;
+  const was = [...document.querySelectorAll('input[id]')].map(i => [i.id, i.value]); melding = t; toon(); for (const [id, v] of was) $('#' + id).value = v;
   $('.meld').scrollIntoView({ block: 'center' });
 };
 document.addEventListener('submit', ev => {
   ev.preventDefault(); const id = ev.target.id, nu = vandaag();
-  navigator.storage?.persist?.().catch(() => {});
+  if (id == 'inform') {
+    const k = ev.target.querySelector('button'); if (k.disabled) return; k.disabled = true; k.textContent = 'Bezig…';
+    vraag('/auth/v1/token?grant_type=password', { email: $('#inmail').value.trim(), password: $('#inww').value })
+      .then(s => { neem(s); melding = ''; status = 'Gegevens laden…'; toon(1); haal(); })
+      .catch(e => fout(e.http == 400 ? 'E-mailadres of wachtwoord klopt niet.' : e.http == 429 ? 'Te veel pogingen. Wacht even en probeer het opnieuw.' : 'Inloggen lukt nu niet. Controleer je verbinding.'));
+    return;
+  }
+  if (!live) { if (!status) fout('Nog geen verbinding. Probeer het zo weer.'); return; }
   if (id == 'stform') {
     const n = stapOk($('#stn').value), d = $('#stdag').value;
     if (n == null) return fout('Vul een heel aantal stappen in, bijvoorbeeld 8432.');
     if (!datumOk(d) || d > nu) return fout('Kies vandaag of een eerdere datum.');
-    S.st[d] = n; dagKies = d; maand = d.slice(0, 7); const D = doelVan(maand);
-    melding = `${nl(n)} stappen bewaard op ${dag(d)}.${D.dag ? n >= D.dag ? ' Dagdoel gehaald.' : ` Nog ${nl(D.dag - n)} tot je dagdoel.` : ''}`; bewaar(); return toon(1);
+    const was = S.st[d]; S.st[d] = n; dagKies = d; maand = d.slice(0, 7); const D = doelVan(maand), na = cijfers(maand).tot, rond = D.totDoel && na >= D.totDoel && na - n + (was || 0) < D.totDoel;
+    melding = `${nl(n)} stappen bewaard op ${dag(d)}.${D.dag ? n >= D.dag ? ' Dagdoel gehaald!' : ` Nog ${nl(D.dag - n)} tot je dagdoel.` : ''}${rond ? ' Maanddoel gehaald!' : ''}`; bewaar('maanden/' + maand, { dagen: { [d]: n } }); toon(1); if (D.dag && n >= D.dag || rond) confetti(); return;
   }
   if (id == 'doelform') {
     const [g, e, t] = ['ddag', 'dgem', 'dtot'].map((x, i) => { const v = $('#' + x).value.trim(); return v ? stapOk(v, i == 2 ? 62e5 : 2e5) || NaN : null; });
     if ([g, e, t].some(Number.isNaN)) return fout('Vul bij je doelen hele aantallen in, bijvoorbeeld 10000.');
-    S.doelen[maand] = { dag: g, gem: e, tot: t }; melding = 'Doelen bewaard.'; bewaar(); return toon(1);
+    S.doelen[maand] = { dag: g, gem: e, tot: t }; melding = 'Doelen bewaard.'; bewaar('maanden/' + maand, { doel: S.doelen[maand] }); return toon(1);
   }
   if (id == 'streefform') {
     const v = $('#streef').value.trim(), k = kgOk(v); if (v && !k) return fout('Vul een streefgewicht in tussen 30 en 300 kg, of laat het leeg.');
-    S.streef = k; melding = k ? 'Streefgewicht bewaard.' : 'Streefgewicht verwijderd.'; bewaar(); return toon(1);
+    S.streef = k; melding = k ? 'Streefgewicht bewaard.' : 'Streefgewicht verwijderd.'; bewaar('instellingen/gewicht', { streef: k }); return toon(1);
   }
   const kg = kgOk($('#gwkg').value), d = $('#gwdag').value;
   if (!kg) return fout('Vul een gewicht in tussen 30 en 300 kg.');
   if (!datumOk(d) || d > nu) return fout('Kies vandaag of een eerdere datum.');
   const was = S.gw.some(m => m.d == d); S.gw = opDatum([...S.gw.filter(m => m.d != d), { d, kg }]);
-  punt = d; melding = `${was ? 'Meting aangepast' : 'Bewaard'}: ${kg1(kg)} kg op ${dag(d)}.`; bewaar(); toon(1);
-});
-document.addEventListener('change', async ev => {
-  if (ev.target.id != 'import') return;
-  try {
-    const j = JSON.parse(await ev.target.files[0].text()); if (j.app != 'stappen') throw 0;
-    let n = 0; for (const [d, v] of Object.entries(j.st || {})) if (datumOk(d) && !(d in S.st) && stapOk(v) != null) { S.st[d] = stapOk(v); n++; }
-    for (const [m, v] of Object.entries(j.doelen || {})) if (datumOk(m + '-01') && !S.doelen[m]) S.doelen[m] = { dag: stapOk(v?.dag), gem: stapOk(v?.gem), tot: stapOk(v?.tot, 62e5) };
-    const g = voegGw(gwLijst(j.gw)); S.streef ||= kgOk(j.streef);
-    melding = `Back-up teruggezet: ${enkel(n, 'dag', 'dagen')} en ${enkel(g, 'gewichtsmeting', 'gewichtsmetingen')} toegevoegd.`; bewaar();
-  } catch { melding = 'Dit bestand is geen back-up van deze app.'; }
-  toon(1);
+  punt = d; melding = `${was ? 'Meting aangepast' : 'Bewaard'}: ${kg1(kg)} kg op ${dag(d)}.`; bewaar('gewicht/' + d.slice(0, 4), { kg: { [d]: kg } }); toon(1);
 });
 // Tik of sleep over de grafiek om een meting af te lezen
 const wijs = ev => {
@@ -198,8 +276,11 @@ const wijs = ev => {
 document.addEventListener('pointerdown', wijs); document.addEventListener('pointermove', wijs);
 addEventListener('resize', () => { const g = $('#graf'); if (g && $('#grafiek').clientWidth != Math.min(document.documentElement.clientWidth, 560) - 32) g.innerHTML = grafiek(); });
 document.addEventListener('visibilitychange', () => { // na middernacht weer op de nieuwe dag staan
-  const n = vandaag(); if (document.hidden || n == dagNu) return;
+  const n = vandaag(); if (document.hidden) return; haal(); if (n == dagNu) return;
   if (dagKies == dagNu) { dagKies = n; maand = n.slice(0, 7); } dagNu = n; melding = ''; toon();
 });
-toon();
+sessie = lees('stappen-sessie');
+if (sessie) { bron = lees('stappen-kopie') || {}; bouw(); status = 'Gegevens laden…'; }
+toon(); haal();
+addEventListener('online', haal);
 if (location.protocol == 'https:') navigator.serviceWorker?.register('sw.js?v=1').catch(() => {});
